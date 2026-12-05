@@ -71,13 +71,16 @@ it('shares a single refresh request across simultaneous 401 responses', async ()
 });
 
 it('initializes theme without referencing removed navigation helpers', () => {
+  const setItem = jest.fn();
   const context = {
     window: {}, document: { addEventListener: () => {}, querySelectorAll: () => [], documentElement: { setAttribute: jest.fn(), classList: { toggle: jest.fn() } } },
-    localStorage: { getItem: () => 'dark' }
+    localStorage: { getItem: () => 'dark', setItem }
   };
   vm.runInNewContext(fs.readFileSync('public/js/api.js', 'utf8'), context);
   expect(() => context.window.API.initTheme()).not.toThrow();
-  expect(context.document.documentElement.classList.toggle).toHaveBeenCalledWith('dark', true);
+  expect(setItem).toHaveBeenCalledWith('theme', 'light');
+  expect(context.document.documentElement.setAttribute).toHaveBeenCalledWith('data-theme', 'light');
+  expect(context.document.documentElement.classList.toggle).toHaveBeenCalledWith('dark', false);
 });
 
 it('resolves every local page image, script and stylesheet', () => {

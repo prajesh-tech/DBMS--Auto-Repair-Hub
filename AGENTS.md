@@ -1,119 +1,106 @@
 # AGENTS.md
-
-Guidance for AI coding agents working on **Auto Repair Hub**, a DBMS course project: an auto repair shop management system (customers, cars, employees, parts, service jobs, invoices, analytics).
-
-Read this file first. For depth, see `README.md`, `design.md` and the specs in `.spec/` (`product`, `architecture`, `api`, `database`, `security`, `testing`). If a spec disagrees with the code, the code is the truth: fix the spec in the same change.
-
-## Stack
-
-- **Backend:** Node.js, Express 4, MySQL/MariaDB via `mysql2`, JWT auth in HttpOnly cookies, `bcryptjs`, `helmet`, `cors`, `express-rate-limit`, `express-validator`, `pdfkit` (invoices)
-- **Frontend:** vanilla HTML + JS in `public/`, Tailwind, Chart.js on the analytics page, Material Symbols icons. No framework, no bundler.
-- **Tests:** Jest + Supertest in `tests/`
-
+ 
+## Project overview
+ 
+**Auto Repair Hub** is a DBMS course project for running an auto repair shop (customers, cars, employees, parts, service jobs, invoices, analytics). An Express 4 API with raw SQL on MySQL/MariaDB (`mysql2`) uses JWT auth in HttpOnly cookies. The frontend is vanilla HTML/JS in `public/` with Tailwind: no framework, no bundler.
+ 
+Read when relevant (if a spec disagrees with the code, the code wins; fix the spec in the same change):
+- Setup and usage: `README.md`
+- Any UI change: `design.md` ("Fidelity Modern" design system)
+- Behavior or structure changes: `.spec/` (product, architecture, api, database, security, testing)
+- Security work: the review doc "Auto Repair Hub: Frontend and Security Review" (ask for it if you cannot find it)
+ 
 ## Commands
-
+ 
 ```bash
 npm install
-cp .env.example .env     # then fill in real values
-mysql -u <user> -p < database/schema.sql
-npm run seed             # creates demo users and data (dev only)
-npm run dev              # nodemon on src/server.js
-npm start                # production start
-npm test                 # jest --detectOpenHandles --forceExit
+cp .env.example .env                           # fill in real values; never commit .env
+mysql -u <user> -p < database/schema.sql       # local dev database only
+npm run seed                                   # demo users and data; dev only
+npm run dev                                    # nodemon on src/server.js
+npm start                                      # production start
+npm test                                       # jest --detectOpenHandles --forceExit
+npm test -- tests/<resource>.test.js           # single test file
 ```
-
-Run `npm test` before declaring any task done. If tests need a database and none is available, say so instead of claiming they passed.
-
-## Project layout
-
-```
-src/
-  server.js              app setup: helmet, cors, rate limits, routes, static files
-  config/env.js          environment loading and validation
-  config/database.js     MySQL connection pool
-  routes/*.js            one file per resource; attaches auth and role middleware
-  controllers/*.js       request handlers and SQL
-  middleware/
-    authMiddleware.js    verifyToken, requireRole, requireAdmin
-    validationMiddleware.js  express-validator rules
-    errorMiddleware.js   central error handler
-database/
-  schema.sql             tables and constraints
-  seed.js                demo data
-public/
-  *.html                 index (dashboard), login, customer, cars, employee, parts, services, analytics, 404
-  js/                    api.js (fetch wrapper), idle.js, modal.js, toast.js
-  css/style.css          shared styles and design tokens
-tests/                   one test file per resource, plus auth and database
-.spec/                   product, architecture, API, database, security and testing specs
-```
-
-A top-level `server.js` also exists. Check which entry point `package.json` uses (`src/server.js`) before editing server setup.
-
-## Roles and permissions
-
-Roles are `admin`, `staff` and `mechanic`.
-
-- Every API route must have `verifyToken` and an explicit role check. Never add an unauthenticated route unless it is `/api/auth/login`.
-- **Authorization is enforced on the server.** Hiding a button or page in the UI is never access control. When you restrict something in the UI, restrict it in the route too.
-- Never trust a `role`, `user_id` or `employee_id` coming from the request body for authorization decisions. Take identity from the verified token and, where it matters, re-check the database.
-
-## Security rules (non-negotiable)
-
-1. **SQL:** always use `?` placeholders. Never concatenate user input into SQL. `ORDER BY` and `LIMIT` values must come from a whitelist or be validated integers.
-2. **Secrets:** never hardcode JWT secrets, passwords or credentials. Read them from environment variables via `src/config/env.js`. Never commit `.env`. Do not add fallback secrets.
-3. **Passwords:** hash with bcrypt, never log or return password hashes, never put default credentials in UI text, console output or docs.
-4. **Tokens:** auth lives in HttpOnly, SameSite cookies. Do not accept tokens in URLs, do not return them in JSON bodies, do not store them in `localStorage` or `sessionStorage`.
-5. **Registration:** account creation is admin-only. Never let a request choose its own privilege level.
-6. **Errors:** do not send raw `err.message`, SQL errors or stack traces to clients on 5xx. Log details server-side.
-7. **Input:** validate every body, query and param with `express-validator` rules in `validationMiddleware.js`. Reject unknown roles and statuses.
-8. **XSS:** escape every dynamic value placed into HTML with the shared `escapeHTML` helper (escapes `& < > " '`). Prefer `textContent` over `innerHTML`. Do not add inline `onclick` handlers or inline `<script>` blocks; use `addEventListener` or `data-action` delegation so a strict CSP stays possible.
-9. **Third-party scripts:** pin exact versions, prefer self-hosting, and add integrity hashes for anything loaded from a CDN.
-10. **Rate limiting:** keep limiters on login and refresh. New auth-related endpoints get a limiter too.
-
-Known open issues are tracked in the review doc "Auto Repair Hub: Frontend and Security Review". Do not reintroduce any of them, and do not copy patterns from code you know is flawed.
-
-## Backend conventions
-
-- Controllers are `async` handlers wrapped so errors reach `errorMiddleware`. Do not swallow errors.
-- Keep route files thin: path, middleware, controller. SQL belongs in controllers.
-- Use consistent JSON responses, and correct status codes (400 validation, 401 unauthenticated, 403 forbidden, 404 missing, 409 conflict).
-- Schema changes go in `database/schema.sql` and must be reflected in `.spec/database-spec.md` and `seed.js`. Keep ENUMs, validators and `ALLOWED_ROLES` in sync (a mismatch has caused insert errors before).
-- Money fields use `DECIMAL`, never floats.
-
-## Frontend conventions
-
-- **Design system:** "Fidelity Modern", defined in `design.md`. Use the existing color tokens and CSS variables. Do not introduce new hex colors inline.
-- **Shared code:** put shared helpers in `public/js/` (one `escapeHTML`, one toast system, one modal). Do not copy a helper into a page.
-- **Pages** should keep scripts in `public/js/<page>.js` and styles in `public/css/`, not inline.
-- **API calls** go through `public/js/api.js` only. It handles cookies, 401 refresh and redirects.
-- **Auth guard:** hide page content until auth resolves, and redirect unauthorized roles before rendering.
-- **Accessibility:** icon-only buttons need `aria-label`; tables need `<caption>` and `scope="col"`; modals trap focus and restore it on close; toasts use `aria-live="polite"`; interactive elements need a visible `:focus-visible` style.
-- **Responsive:** verify at 360px, 768px and 1280px. Wide tables scroll inside their own container, not the page.
-- **Performance:** no images over about 100 KB in the UI, no duplicate font links, no runtime CSS compilation in production.
-- **States:** every list view needs loading, empty and error states.
-
-## Testing expectations
-
-- Every new or changed endpoint needs tests in the matching `tests/*.test.js`: success, validation failure, 401 without a cookie, and 403 for the wrong role.
-- Any security fix needs a regression test proving the bad behavior is now rejected.
-- Do not weaken or delete a test to make it pass. If a test encodes insecure behavior, change it and explain why.
-- Tests must not depend on seeded production-like data or leave data behind.
-
-## Working agreement
-
-- Make small, focused changes. Do not refactor unrelated code in the same change.
-- Do not add dependencies without asking, except as the task explicitly requires.
-- Match existing naming and formatting. Use 2-space indentation, `const`/`let`, and single quotes in JS.
-- Update docs (`README.md`, `.spec/*`) whenever behavior changes. Docs must describe what is implemented, not what is planned.
-- Never run destructive database commands (`DROP`, `TRUNCATE`, mass `DELETE`) against anything but a local dev database, and never point tests at a shared database.
-- In your final message, list the files you changed, what you verified (tests, manual checks), and anything you could not verify.
-
+ 
+No build, lint or typecheck command is documented. Check `package.json` before running or claiming one.
+ 
+## Code conventions
+ 
+**Backend**
+- JS style: 2-space indentation, `const`/`let`, single quotes. Match existing naming.
+- Route files hold only path, middleware and controller. SQL lives in `src/controllers/`.
+- Wrap `async` controllers so errors reach `src/middleware/errorMiddleware.js`; never swallow them.
+- Validate every body, query and param with rules in `src/middleware/validationMiddleware.js`. Reject unknown roles and statuses.
+- Use `?` placeholders for all SQL values. Whitelist `ORDER BY` columns and directions; whitelist or integer-validate `LIMIT`.
+- Keep JSON response shapes consistent. Status codes: 400 validation, 401 unauthenticated, 403 forbidden, 404 missing, 409 conflict.
+- On 5xx, log details server-side; never send `err.message`, SQL errors or stacks to the client.
+- Read config and secrets through `src/config/env.js`, with no fallback secrets.
+- Use `DECIMAL` for money.
+ 
+**Auth**
+- Roles: `admin`, `staff`, `mechanic`. Every API route needs `verifyToken` plus an explicit role check (`src/middleware/authMiddleware.js`).
+- `/api/auth/login` is the only public route. If token refresh requires an exception, confirm how the existing route authenticates; do not add new exceptions.
+- Take identity from the verified token, never from `role`, `user_id` or `employee_id` in the body. Re-check the database where it matters.
+- Keep tokens in HttpOnly, SameSite cookies: never in URLs, JSON bodies, `localStorage` or `sessionStorage`.
+- Only admins create accounts. A request must never choose its own privilege level.
+- Keep rate limiters on login and refresh; add one to any new auth endpoint.
+- Hash passwords with bcrypt. Never log or return hashes.
+ 
+**Frontend**
+- Make API calls only through `public/js/api.js` (cookies, 401 refresh, redirects).
+- Put page scripts in `public/js/<page>.js`, styles in `public/css/`. No inline `<script>` or `onclick`; use `addEventListener` or `data-action` delegation (keeps a strict CSP possible).
+- Escape dynamic HTML with the shared `escapeHTML` (covers `& < > " '`); prefer `textContent`. Reuse the shared toast and modal; never copy helpers into pages.
+- Use existing color tokens and CSS variables; add no inline hex colors.
+- Hide page content until auth resolves; redirect unauthorized roles before rendering.
+- Every list view needs loading, empty and error states.
+- Accessibility: `aria-label` on icon-only buttons; `<caption>` and `scope="col"` on tables; modals trap and restore focus; toasts use `aria-live="polite"`; visible `:focus-visible`.
+- Check layouts at 360, 768 and 1280px. Wide tables scroll inside their own container.
+- Pin exact third-party script versions, prefer self-hosting, add integrity hashes for CDN files.
+- No UI images over about 100 KB, duplicate font links or runtime CSS compilation in production.
+ 
+## Testing
+ 
+- Jest + Supertest in `tests/`: one file per resource, plus auth and database tests.
+- For each new or changed endpoint, cover success, validation failure, 401 without a cookie and 403 for the wrong role (where applicable).
+- Every security fix needs a regression test showing the bad behavior is rejected.
+- Tests must not depend on production-like seeded data or leave data behind.
+- If no database is available for tests that need one, report them as not run.
+ 
+## Boundaries
+ 
+✅ **Always do**
+- Enforce authorization on the server; a hidden button or page is not access control.
+- Make small, focused changes; do not refactor unrelated code alongside them.
+- Update `README.md` and `.spec/` when behavior changes. Document only what is implemented.
+ 
+⚠️ **Ask first**
+- Database schema changes.
+- New dependencies not explicitly required by the task.
+- Public API changes (routes, request or response shapes, role access).
+ 
+🚫 **Never do**
+- Commit `.env`, or hardcode secrets or credentials.
+- Put default passwords in code, UI, console output or docs.
+- Run `DROP`, `TRUNCATE` or mass `DELETE` outside a local dev database, or point tests at a shared one.
+- Delete or weaken a test to get a pass. If a test encodes insecure behavior, correct it and explain why.
+- Copy a pattern you know is flawed, or reintroduce an issue from the security review.
+ 
+## Gotchas
+ 
+- There are two `server.js` files. Check `package.json`, then edit the active entry point (`src/server.js`), not the top-level one.
+- An approved schema change must update `database/schema.sql`, `database/seed.js` and `.spec/database-spec.md`.
+- Keep database ENUMs, validators and `ALLOWED_ROLES` identical; a mismatch has caused insert errors before.
+- Required env var names are defined by `.env.example` and `src/config/env.js`; read both before setup.
+ 
 ## Definition of done
-
-- [ ] `npm test` passes, with new or updated tests for the change
+ 
+- [ ] `npm test` passes, with new or updated tests for the change (or state exactly why it could not run)
+- [ ] Every new or changed protected route has a server-side role check
+- [ ] All SQL parameterized, all input validated, all inserted HTML escaped
 - [ ] No secrets, default passwords or tokens in code, logs, URLs or UI
-- [ ] Server-side role checks exist for every new or changed route
-- [ ] All SQL parameterized; all inserted HTML escaped
-- [ ] No inline event handlers or inline scripts added
-- [ ] Docs and specs updated to match behavior
+- [ ] No inline event handlers or scripts added
+- [ ] UI changes checked at 360, 768 and 1280px
+- [ ] Docs and specs match behavior
+- [ ] Final message lists files changed, what was verified and what was not
+ 

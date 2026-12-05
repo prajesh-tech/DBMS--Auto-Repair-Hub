@@ -103,37 +103,37 @@ async function loadCustomers(page = 1) {
         tbody.innerHTML = res.data.map(c => {
             const initials = (c.name || 'CU').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
             return `
-                <tr class="hover:bg-surface-container-low/70 transition-colors group">
-                    <td class="py-3.5 px-space-md font-mono text-[11px] text-on-surface-variant font-semibold">#${escapeHTML(c.customer_id)}</td>
-                    <td class="py-3.5 px-space-md">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-full bg-secondary-fixed text-on-secondary-fixed font-bold flex items-center justify-center shrink-0 text-xs shadow-sm">
+                <tr>
+                    <td class="font-mono type-caption text-on-surface-variant font-medium">#${escapeHTML(c.customer_id)}</td>
+                    <td>
+                        <div class="flex items-center gap-space-sm">
+                            <div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container font-medium flex items-center justify-center shrink-0 type-caption">
                                 ${escapeHTML(initials)}
                             </div>
                             <div class="flex flex-col min-w-0">
-                                <span class="font-semibold text-on-surface truncate">${escapeHTML(c.name)}</span>
-                                <span class="text-[10px] text-secondary font-medium flex items-center gap-1">
-                                    <span class="material-symbols-outlined text-[12px]">verified</span> Verified Client
+                                <span class="font-medium text-on-surface truncate">${escapeHTML(c.name)}</span>
+                                <span class="type-caption text-secondary flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span> Verified Client
                                 </span>
                             </div>
                         </div>
                     </td>
-                    <td class="py-3.5 px-space-md font-mono text-on-surface-variant">
+                    <td class="font-mono text-on-surface-variant">
                         ${c.phone ? `<a href="tel:${escapeHTML(encodeURIComponent(c.phone))}" class="text-secondary hover:underline">${escapeHTML(c.phone)}</a>` : '<span class="text-outline">N/A</span>'}
                     </td>
-                    <td class="py-3.5 px-space-md text-on-surface-variant truncate max-w-[180px]">
+                    <td class="text-on-surface-variant truncate max-w-[180px]">
                         ${c.email ? `<a href="mailto:${escapeHTML(encodeURIComponent(c.email))}" class="text-secondary hover:underline">${escapeHTML(c.email)}</a>` : '<span class="text-outline">N/A</span>'}
                     </td>
-                    <td class="py-3.5 px-space-md text-center">
-                        <div class="flex items-center justify-center gap-1">
-                            <button aria-label="Edit Profile" data-click="action14" data-arg0="${escapeHTML(c.customer_id)}" class="p-1.5 text-on-surface-variant hover:text-secondary hover:bg-secondary-fixed rounded-lg transition-colors cursor-pointer" title="Edit Profile" type="button">
-                                <span class="material-symbols-outlined text-[18px]">edit</span>
+                    <td class="text-right">
+                        <div class="inline-flex items-center justify-end gap-space-xs">
+                            <button aria-label="Edit Profile" data-click="action14" data-arg0="${escapeHTML(c.customer_id)}" class="icon-btn" title="Edit Profile" type="button">
+                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit</span>
                             </button>
-                            <a href="services.html" class="p-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-lg transition-colors inline-block" title="Work Orders History">
-                                <span class="material-symbols-outlined text-[18px]">history</span>
+                            <a href="services.html" aria-label="Work Orders History" class="icon-btn" title="Work Orders History">
+                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">history</span>
                             </a>
-                            <button aria-label="Delete Profile" data-click="action15" data-arg0="${escapeHTML(c.customer_id)}" class="p-1.5 text-on-surface-variant hover:text-error hover:bg-error-container rounded-lg transition-colors cursor-pointer" title="Delete Profile" type="button">
-                                <span class="material-symbols-outlined text-[18px]">delete</span>
+                            <button aria-label="Delete Profile" data-click="action15" data-arg0="${escapeHTML(c.customer_id)}" class="icon-btn icon-btn-danger" title="Delete Profile" type="button">
+                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
                             </button>
                         </div>
                     </td>

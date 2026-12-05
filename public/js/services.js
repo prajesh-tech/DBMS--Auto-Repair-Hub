@@ -113,11 +113,11 @@ async function loadDropdowns() {
 function filterStatus(status, btn) {
     currentStatusFilter = status;
     document.querySelectorAll('.tbl-filter').forEach(b => {
-        b.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'font-semibold', 'shadow-xs');
+        b.classList.remove('bg-secondary', 'text-on-secondary');
         b.classList.add('hover:text-on-surface');
     });
     if (btn) {
-        btn.classList.add('bg-surface-container-lowest', 'text-on-surface', 'font-semibold', 'shadow-xs');
+        btn.classList.add('bg-secondary', 'text-on-secondary');
         btn.classList.remove('hover:text-on-surface');
     }
     loadServices(1);
@@ -169,69 +169,54 @@ async function loadServices(page = 1) {
         document.getElementById('statCompletedBadge').innerText = `${compCount} ${user.role === 'mechanic' ? 'Completed jobs' : 'Invoices Closed'}`;
 
         tbody.innerHTML = res.data.map(s => {
-            let statusPill = '';
-            if (s.status === 'Completed') {
-                statusPill = `
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-surface-container text-tertiary">
-                        <span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
-                        Completed
-                    </span>
-                `;
-            } else if (s.status === 'In Progress') {
-                statusPill = `
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-secondary-fixed text-on-secondary-fixed">
-                        <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                        In Progress
-                    </span>
-                `;
-            } else {
-                statusPill = `
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-surface-container-highest text-on-surface">
-                        <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-                        Pending
-                    </span>
-                `;
-            }
+            const badgeClass = s.status === 'Completed'
+                ? 'badge-completed'
+                : s.status === 'In Progress'
+                ? 'badge-progress'
+                : s.status === 'Cancelled'
+                ? 'badge-cancelled'
+                : 'badge-pending';
+            const statusPill = `<span class="badge ${badgeClass}">${escapeHTML(s.status)}</span>`;
 
             const custInitials = (s.customer_name || 'CU').split(' ').map(n => n.charAt(0)).slice(0, 2).join('').toUpperCase();
             const jobDateFormatted = s.job_date ? new Date(s.job_date).toLocaleDateString() : 'N/A';
 
             return `
-            <tr class="hover:bg-surface-container-low transition-colors group">
-                <td class="py-3.5 px-4 font-bold text-secondary">#${escapeHTML(String(s.job_id).padStart(2, '0'))}</td>
-                <td class="py-3.5 px-4">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-7 h-7 rounded-full bg-secondary-fixed flex items-center justify-center text-[11px] font-bold text-on-secondary-fixed">
+            <tr>
+                <td class="font-medium text-secondary">#${escapeHTML(String(s.job_id).padStart(2, '0'))}</td>
+                <td>
+                    <div class="flex items-center gap-space-sm">
+                        <div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center type-caption font-medium text-on-secondary-container shrink-0">
                             ${escapeHTML(custInitials)}
                         </div>
-                        <div class="flex flex-col">
-                            <span class="font-semibold text-on-surface leading-tight">${escapeHTML(s.customer_name || 'Private Client')}</span>
-                            <div class="flex items-center gap-1.5 text-[10px] text-on-surface-variant">
+                        <div class="flex flex-col min-w-0">
+                            <span class="font-medium text-on-surface truncate">${escapeHTML(s.customer_name || 'Private Client')}</span>
+                            <div class="flex items-center gap-space-xs type-caption text-on-surface-variant">
                                 <span>Tech: ${escapeHTML(s.employee_name || 'Unassigned')}</span>
                                 ${s.customer_phone ? `&bull; <a href="tel:${encodeURIComponent(s.customer_phone)}" class="text-secondary hover:underline">${escapeHTML(s.customer_phone)}</a>` : ''}
                             </div>
                         </div>
                     </div>
                 </td>
-                <td class="py-3.5 px-4">
-                    <div class="flex items-center gap-1.5">
-                        <span class="font-medium">${escapeHTML(s.manufacturer || '')} ${escapeHTML(s.model || 'Standard')}</span>
-                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant font-mono">${escapeHTML(s.vin ? s.vin.slice(-6) : 'BAY')}</span>
+                <td>
+                    <div class="flex items-center gap-space-xs">
+                        <span class="font-medium text-on-surface">${escapeHTML(s.manufacturer || '')} ${escapeHTML(s.model || 'Standard')}</span>
+                        <code class="vin-code">${escapeHTML(s.vin ? s.vin.slice(-6) : 'BAY')}</code>
                     </div>
                 </td>
-                <td class="py-3.5 px-4 text-on-surface-variant font-mono text-[11px]">${escapeHTML(jobDateFormatted)}</td>
-                <td class="py-3.5 px-4 font-bold text-on-surface font-mono">$${parseFloat(s.total_cost || 0).toFixed(2)}</td>
-                <td class="py-3.5 px-4">${statusPill}</td>
-                <td class="py-3.5 px-4 text-right">
-                    <div class="inline-flex items-center gap-1.5">
-                        <button aria-label="Download PDF Invoice" data-click="action19" data-arg0="${escapeHTML(s.job_id)}" class="btn-sm px-2.5 py-1 text-[11px] font-medium text-secondary hover:bg-secondary/10 rounded border border-secondary/20 transition-colors cursor-pointer" title="Download PDF Invoice">
-                            <span class="material-symbols-outlined" aria-hidden="true">receipt_long</span> Invoice
+                <td class="text-on-surface-variant font-mono type-caption">${escapeHTML(jobDateFormatted)}</td>
+                <td class="font-medium text-on-surface font-mono">$${parseFloat(s.total_cost || 0).toFixed(2)}</td>
+                <td>${statusPill}</td>
+                <td class="text-right">
+                    <div class="inline-flex items-center gap-space-xs">
+                        <button type="button" aria-label="Download PDF Invoice" data-click="action19" data-arg0="${escapeHTML(s.job_id)}" class="btn btn-secondary btn-sm" title="Download PDF Invoice">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span> Invoice
                         </button>
-                        <button aria-label="Edit Job" data-click="action20" data-arg0="${escapeHTML(s.job_id)}" class="btn-sm px-2 py-1 text-[11px] font-medium text-on-surface-variant hover:bg-surface-container rounded border border-outline-variant/40 transition-colors cursor-pointer" title="Edit Job" data-ui-action="edit">
-                            <span class="material-symbols-outlined" aria-hidden="true">edit</span> Edit
+                        <button type="button" aria-label="Edit Job" data-click="action20" data-arg0="${escapeHTML(s.job_id)}" data-ui-action="edit" title="Edit Job">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span> Edit
                         </button>
-                        <button aria-label="Delete Job" data-click="action21" data-arg0="${escapeHTML(s.job_id)}" class="btn-sm px-2 py-1 text-[11px] font-medium text-error hover:bg-error-container/40 rounded border border-error/20 transition-colors cursor-pointer" title="Delete Job" data-ui-action="danger">
-                            <span class="material-symbols-outlined" aria-hidden="true">delete</span> Delete
+                        <button type="button" aria-label="Delete Job" data-click="action21" data-arg0="${escapeHTML(s.job_id)}" data-ui-action="danger" title="Delete Job">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span> Delete
                         </button>
                     </div>
                 </td>

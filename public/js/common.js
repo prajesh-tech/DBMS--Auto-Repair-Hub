@@ -32,19 +32,46 @@ window.trapDialogFocus = (dialog, onEscape) => {
   };
 };
 
-window.listState = (id, state, message, retry) => {
+window.listState = (id, state, message, action) => {
   const body = document.getElementById(id);
   if (!body) return;
   body.replaceChildren();
   const row = body.insertRow();
   const cell = row.insertCell();
-  cell.colSpan = body.closest('table').querySelectorAll('thead th').length;
+  cell.colSpan = body.closest('table').querySelectorAll('thead th').length || 1;
   cell.className = 'list-state';
   cell.setAttribute('role', 'status');
-  cell.textContent = message;
-  if (state === 'error' && retry) {
-    const button = document.createElement('button');
-    button.type = 'button'; button.className = 'btn btn-secondary'; button.textContent = 'Retry';
-    button.addEventListener('click', retry); cell.append(' ', button);
+
+  const wrap = document.createElement('div');
+  wrap.className = 'list-state-inner';
+
+  if (state === 'loading') {
+    const sk1 = document.createElement('div');
+    sk1.className = 'skeleton-line w-48';
+    const sk2 = document.createElement('div');
+    sk2.className = 'skeleton-line w-32';
+    wrap.append(sk1, sk2);
   }
+
+  const msg = document.createElement('span');
+  msg.textContent = message;
+  wrap.appendChild(msg);
+
+  if (state === 'error' && typeof action === 'function') {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-secondary btn-sm';
+    button.textContent = 'Retry';
+    button.addEventListener('click', action);
+    wrap.appendChild(button);
+  } else if (state === 'empty' && action && typeof action.onClick === 'function') {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-secondary btn-sm';
+    button.textContent = action.label || 'Reset';
+    button.addEventListener('click', action.onClick);
+    wrap.appendChild(button);
+  }
+
+  cell.appendChild(wrap);
 };

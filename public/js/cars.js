@@ -120,36 +120,34 @@ async function loadCars(page = 1) {
             const custInitials = (c.customer_name || 'CU').split(' ').map(n => n.charAt(0)).slice(0, 2).join('').toUpperCase();
 
             return `
-            <tr class="hover:bg-surface-container-low transition-colors group">
-                <td class="py-3 px-4 font-mono text-[11px] text-secondary font-bold">#${escapeHTML(String(c.car_id).padStart(2, '0'))}</td>
-                <td class="py-3 px-4">
-                    <span class="font-mono text-xs px-2 py-0.5 rounded bg-surface-container font-medium text-on-surface tracking-wider">${escapeHTML(c.vin)}</span>
+            <tr>
+                <td class="font-mono type-caption text-secondary font-medium">#${escapeHTML(String(c.car_id).padStart(2, '0'))}</td>
+                <td>
+                    <code class="vin-code">${escapeHTML(c.vin)}</code>
                 </td>
-                <td class="py-3 px-4 font-medium text-on-surface">
-                    <div class="flex items-center gap-2">
-                        <div class="w-6 h-6 rounded-full bg-secondary-fixed flex items-center justify-center text-[10px] font-bold text-on-secondary-fixed">
+                <td class="font-medium text-on-surface">
+                    <div class="flex items-center gap-space-xs">
+                        <div class="w-7 h-7 rounded-full bg-secondary-container flex items-center justify-center type-caption font-medium text-on-secondary-container shrink-0">
                             ${escapeHTML(custInitials)}
                         </div>
                         <span>${escapeHTML(c.customer_name || 'Unassigned')}</span>
                     </div>
                 </td>
-                <td class="py-3 px-4">
-                    <div class="font-semibold text-on-surface">${escapeHTML(c.manufacturer)} ${escapeHTML(c.model)}</div>
-                </td>
-                <td class="py-3 px-4 text-on-surface-variant font-mono">${escapeHTML(c.year)}</td>
-                <td class="py-3 px-4">
-                    <span class="inline-flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded bg-surface-container text-on-surface-variant">
-                        <span class="w-2 h-2 rounded-full border border-outline-variant/40" data-car-color="${escapeHTML(String(c.color || '').toLowerCase())}"></span>
+                <td class="font-medium text-on-surface">${escapeHTML(c.manufacturer)} ${escapeHTML(c.model)}</td>
+                <td class="text-on-surface-variant font-mono">${escapeHTML(c.year)}</td>
+                <td>
+                    <span class="inline-flex items-center gap-space-xs type-caption px-2 py-0.5 rounded-default bg-surface-container text-on-surface-variant">
+                        <span class="w-2.5 h-2.5 rounded-full border border-outline-variant" data-car-color="${escapeHTML(String(c.color || '').toLowerCase())}"></span>
                         ${escapeHTML(c.color || 'N/A')}
                     </span>
                 </td>
-                <td class="py-3 px-4 text-right">
-                    <div class="inline-flex items-center gap-1.5">
-                        <button data-click="action13" data-arg0="${escapeHTML(c.car_id)}" class="btn-sm px-2.5 py-1 text-[11px] font-medium text-secondary hover:bg-secondary/10 rounded border border-secondary/20 transition-colors cursor-pointer" data-ui-action="edit">
-                            <span class="material-symbols-outlined" aria-hidden="true">edit</span> Edit
+                <td class="text-right">
+                    <div class="inline-flex items-center gap-space-xs">
+                        <button type="button" data-click="action13" data-arg0="${escapeHTML(c.car_id)}" data-ui-action="edit">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span> Edit
                         </button>
-                        <button data-click="action14" data-arg0="${escapeHTML(c.car_id)}" class="btn-sm px-2.5 py-1 text-[11px] font-medium text-error hover:bg-error-container/40 rounded border border-error/20 transition-colors cursor-pointer" data-ui-action="danger">
-                            <span class="material-symbols-outlined" aria-hidden="true">delete</span> Delete
+                        <button type="button" data-click="action14" data-arg0="${escapeHTML(c.car_id)}" data-ui-action="danger">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span> Delete
                         </button>
                     </div>
                 </td>

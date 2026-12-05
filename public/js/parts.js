@@ -100,46 +100,42 @@ async function loadParts(page = 1) {
         tbody.innerHTML = res.data.map(p => {
             const isLow = p.stock_quantity <= p.min_stock_alert;
             return `
-                <tr class="part-row hover:bg-surface-container-low/50 transition-colors ${isLow ? 'bg-error-container/10' : ''}" data-name="${escapeHTML(p.part_name)}" data-sku="${escapeHTML(p.part_number)}" data-status="${isLow ? 'low' : 'ok'}">
-                    <td class="py-3.5 px-4 font-mono font-semibold text-on-surface-variant">#${escapeHTML(p.part_id)}</td>
-                    <td class="py-3.5 px-4">
-                        <span class="inline-flex items-center px-2 py-1 rounded bg-secondary-fixed text-on-secondary-fixed font-mono text-[11px] font-semibold tracking-wide">
-                            ${escapeHTML(p.part_number)}
-                        </span>
+                <tr data-name="${escapeHTML(p.part_name)}" data-sku="${escapeHTML(p.part_number)}" data-status="${isLow ? 'low' : 'ok'}">
+                    <td class="font-mono font-medium text-on-surface-variant">#${escapeHTML(p.part_id)}</td>
+                    <td>
+                        <code class="vin-code">${escapeHTML(p.part_number)}</code>
                     </td>
-                    <td class="py-3.5 px-4">
+                    <td>
                         <div class="flex flex-col">
-                            <span class="font-semibold text-on-surface text-sm">${escapeHTML(p.part_name)}</span>
-                            <span class="text-[11px] text-on-surface-variant">General Warehouse • In-Stock</span>
+                            <span class="font-medium text-on-surface">${escapeHTML(p.part_name)}</span>
+                            <span class="type-caption text-on-surface-variant">General Warehouse • In-Stock</span>
                         </div>
                     </td>
-                    <td class="py-3.5 px-4 text-right font-mono font-semibold text-on-surface">
+                    <td class="text-right font-mono font-medium text-on-surface">
                         $${parseFloat(p.unit_price).toFixed(2)}
                     </td>
-                    <td class="py-3.5 px-4">
+                    <td>
                         ${isLow ? `
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-error-container text-on-error-container animate-pulse">
-                                <span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                            <span class="badge badge-danger">
                                 ${escapeHTML(p.stock_quantity)} LOW STOCK
                             </span>
                         ` : `
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-tertiary-fixed text-on-tertiary-fixed">
-                                <span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
+                            <span class="badge badge-completed">
                                 ${escapeHTML(p.stock_quantity)} in stock
                             </span>
                         `}
                     </td>
-                    <td class="py-3.5 px-4 text-center font-mono ${isLow ? 'text-error font-semibold' : 'text-on-surface-variant'}">
+                    <td class="text-center font-mono ${isLow ? 'text-error font-semibold' : 'text-on-surface-variant'}">
                         ${escapeHTML(p.min_stock_alert)}
                     </td>
-                    <td class="py-3.5 px-4 text-right">
-                        <div class="inline-flex items-center gap-1.5">
-                            <button class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-semibold bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors cursor-pointer" data-click="action21" data-arg0="${escapeHTML(p.part_id)}" type="button" data-ui-action="edit">
-                                <span class="material-symbols-outlined text-[14px]">edit</span>
+                    <td class="text-right">
+                        <div class="inline-flex items-center gap-space-xs">
+                            <button class="btn btn-secondary btn-sm" data-click="action21" data-arg0="${escapeHTML(p.part_id)}" type="button" data-ui-action="edit">
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
                                 <span>Edit Stock</span>
                             </button>
-                            <button aria-label="Delete SKU" class="p-1 rounded text-on-surface-variant hover:text-error hover:bg-error-container transition-colors cursor-pointer" data-click="action22" data-arg0="${escapeHTML(p.part_id)}" title="Delete SKU" type="button">
-                                <span class="material-symbols-outlined text-[16px]">delete</span>
+                            <button aria-label="Delete SKU" class="icon-btn icon-btn-danger" data-click="action22" data-arg0="${escapeHTML(p.part_id)}" title="Delete SKU" type="button">
+                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
                             </button>
                         </div>
                     </td>

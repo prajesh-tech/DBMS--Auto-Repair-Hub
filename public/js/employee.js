@@ -111,37 +111,37 @@ async function loadEmployees(page = 1) {
             const initials = (e.name || 'EM').split(' ').map(n => n.charAt(0)).slice(0, 2).join('').toUpperCase();
 
             return `
-            <tr class="hover:bg-surface-container-low transition-colors group">
-                <td class="py-3 px-4 font-mono text-[11px] text-secondary font-bold">#${escapeHTML(String(e.employee_id).padStart(2, '0'))}</td>
-                <td class="py-3 px-4 font-semibold text-on-surface">
-                    <div class="flex items-center gap-2">
-                        <div class="w-7 h-7 rounded-full bg-secondary-fixed flex items-center justify-center text-[10px] font-bold text-on-secondary-fixed">
+            <tr>
+                <td class="font-mono type-caption text-secondary font-medium">#${escapeHTML(String(e.employee_id).padStart(2, '0'))}</td>
+                <td class="font-medium text-on-surface">
+                    <div class="flex items-center gap-space-sm">
+                        <div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center type-caption font-medium text-on-secondary-container shrink-0">
                             ${escapeHTML(initials)}
                         </div>
                         <span>${escapeHTML(e.name)}</span>
                     </div>
                 </td>
-                <td class="py-3 px-4">
-                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-secondary-fixed text-on-secondary-fixed">
+                <td>
+                    <span class="badge badge-progress">
                         ${escapeHTML(e.role)}
                     </span>
                 </td>
-                <td class="py-3 px-4 text-on-surface-variant font-mono text-[11px]">
-                    <div class="flex items-center gap-1">
-                        <span class="material-symbols-outlined text-[14px]">call</span>
+                <td class="text-on-surface-variant font-mono type-caption">
+                    <div class="flex items-center gap-space-xs">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">call</span>
                         ${e.phone ? `<a href="tel:${escapeHTML(encodeURIComponent(e.phone))}" class="text-secondary hover:underline">${escapeHTML(e.phone)}</a>` : '<span class="text-outline">N/A</span>'}
                     </div>
                 </td>
-                <td class="py-3 px-4 font-mono font-medium text-on-surface">
+                <td class="font-mono font-medium text-on-surface">
                     $${parseFloat(e.salary || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}
                 </td>
-                <td class="py-3 px-4 text-right">
-                    <div class="inline-flex items-center gap-1.5">
-                        <button data-click="action13" data-arg0="${escapeHTML(e.employee_id)}" class="btn-sm px-2.5 py-1 text-[11px] font-medium text-secondary hover:bg-secondary/10 rounded border border-secondary/20 transition-colors cursor-pointer" data-ui-action="edit">
-                            <span class="material-symbols-outlined" aria-hidden="true">edit</span> Edit
+                <td class="text-right">
+                    <div class="inline-flex items-center gap-space-xs">
+                        <button type="button" data-click="action13" data-arg0="${escapeHTML(e.employee_id)}" data-ui-action="edit">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span> Edit
                         </button>
-                        <button data-click="action14" data-arg0="${escapeHTML(e.employee_id)}" class="btn-sm px-2.5 py-1 text-[11px] font-medium text-error hover:bg-error-container/40 rounded border border-error/20 transition-colors cursor-pointer" data-ui-action="danger">
-                            <span class="material-symbols-outlined" aria-hidden="true">delete</span> Delete
+                        <button type="button" data-click="action14" data-arg0="${escapeHTML(e.employee_id)}" data-ui-action="danger">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span> Delete
                         </button>
                     </div>
                 </td>

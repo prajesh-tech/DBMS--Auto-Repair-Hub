@@ -48,11 +48,11 @@ function toggleMobileNav() {
 function setTimeframe(tf, btn) {
     currentTimeframe = tf;
     document.querySelectorAll('.timeframe-btn').forEach(b => {
-        b.classList.remove('active-timeframe', 'text-on-secondary', 'bg-secondary', 'shadow-[0_0_14px_rgba(0,80,215,0.35)]', 'font-semibold');
+        b.classList.remove('active-timeframe', 'text-on-secondary', 'bg-secondary', 'font-medium');
         b.classList.add('text-on-surface-variant');
     });
     if (btn) {
-        btn.classList.add('active-timeframe', 'text-on-secondary', 'bg-secondary', 'shadow-[0_0_14px_rgba(0,80,215,0.35)]', 'font-semibold');
+        btn.classList.add('active-timeframe', 'text-on-secondary', 'bg-secondary', 'font-medium');
         btn.classList.remove('text-on-surface-variant');
     }
     const select = document.getElementById('timeframeSelect');
@@ -96,26 +96,35 @@ async function loadAnalytics() {
 
             const rest = res.recentServices.slice(1, 4);
             const secondaryList = document.getElementById('secondaryInvoicesList');
-            if (secondaryList && rest.length > 0) {
-                secondaryList.innerHTML = rest.map(r => `
-                    <div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container/40 hover:bg-surface-container/70 transition-colors">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <div class="w-7 h-7 rounded-full bg-secondary/15 flex items-center justify-center text-secondary font-label-sm text-label-sm font-semibold">
-                                ${escapeHTML((r.customer_name || 'FC').slice(0, 2).toUpperCase())}
+            if (secondaryList) {
+                if (rest.length > 0) {
+                    secondaryList.innerHTML = rest.map(r => `
+                        <div class="flex items-center justify-between p-space-sm rounded-default bg-surface-container-lowest border border-outline-variant">
+                            <div class="flex items-center gap-space-sm min-w-0">
+                                <div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container type-caption font-medium shrink-0">
+                                    ${escapeHTML((r.customer_name || 'FC').slice(0, 2).toUpperCase())}
+                                </div>
+                                <div class="flex flex-col min-w-0">
+                                    <span class="type-caption text-on-surface font-medium truncate">${escapeHTML(r.customer_name || 'Client')} • #${escapeHTML(r.job_id)}</span>
+                                    <span class="type-caption text-on-surface-variant truncate">${escapeHTML(r.model || 'Vehicle')}</span>
+                                </div>
                             </div>
-                            <div class="flex flex-col min-w-0">
-                                <span class="font-label-sm text-label-sm text-on-surface font-semibold truncate">${escapeHTML(r.customer_name || 'Client')} • #${escapeHTML(r.job_id)}</span>
-                                <span class="text-[11px] text-on-surface-variant truncate">${escapeHTML(r.model || 'Vehicle')}</span>
+                            <div class="flex items-center gap-space-xs shrink-0">
+                                <span class="type-label text-on-surface font-medium">$${parseFloat(r.total_cost).toFixed(2)}</span>
+                                <button aria-label="Download PDF" data-click="action14" data-arg0="${escapeHTML(r.job_id)}" class="icon-btn" title="Download PDF" type="button">
+                                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">picture_as_pdf</span>
+                                </button>
                             </div>
                         </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <span class="font-label-md text-label-md text-on-surface font-bold">$${parseFloat(r.total_cost).toFixed(2)}</span>
-                            <button aria-label="Download PDF" data-click="action14" data-arg0="${escapeHTML(r.job_id)}" class="text-secondary hover:text-secondary-fixed transition-colors" title="Download PDF">
-                                <span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
-                            </button>
-                        </div>
-                    </div>
-                `).join('');
+                    `).join('');
+                } else {
+                    secondaryList.innerHTML = '<div class="type-caption text-on-surface-variant py-space-sm text-center">No additional recent invoices.</div>';
+                }
+            }
+        } else {
+            const secondaryList = document.getElementById('secondaryInvoicesList');
+            if (secondaryList) {
+                secondaryList.innerHTML = '<div class="type-caption text-on-surface-variant py-space-sm text-center">No invoices recorded for this period.</div>';
             }
         }
 
@@ -135,11 +144,12 @@ function renderChart(trendsData) {
     const labels = trendsData.map(t => t.date);
     const revenues = trendsData.map(t => parseFloat(t.revenue));
 
-    const isDark = document.documentElement.classList.contains('dark') || document.documentElement.getAttribute('data-theme') === 'dark';
-    const primaryColor = '#0050d7';
-    const secondaryColor = '#2b69fa';
-    const textColor = isDark ? '#94a3b8' : '#717785';
-    const gridColor = isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.05)';
+    const styles = getComputedStyle(document.documentElement);
+    const primaryColor = styles.getPropertyValue('--secondary').trim();
+    const secondaryRgb = styles.getPropertyValue('--rgb-secondary').trim().replace(/\s+/g, ', ');
+    const textColor = styles.getPropertyValue('--on-surface-variant').trim();
+    const gridColor = styles.getPropertyValue('--outline-variant').trim();
+    const pointBorder = styles.getPropertyValue('--surface-container-lowest').trim();
 
     chartInstance = new Chart(ctx, {
         type: 'line',
@@ -149,14 +159,14 @@ function renderChart(trendsData) {
                 label: 'Completed Revenue ($)',
                 data: revenues.length > 0 ? revenues : [2400, 3800, 4200, 5600, 7100, 8900, 11400],
                 borderColor: primaryColor,
-                backgroundColor: 'rgba(0, 80, 215, 0.12)',
+                backgroundColor: `rgba(${secondaryRgb}, 0.12)`,
                 borderWidth: 3,
                 fill: true,
                 tension: 0.35,
                 pointRadius: 4,
                 pointHoverRadius: 6,
                 pointBackgroundColor: primaryColor,
-                pointBorderColor: '#ffffff',
+                pointBorderColor: pointBorder,
                 pointBorderWidth: 2
             }]
         },

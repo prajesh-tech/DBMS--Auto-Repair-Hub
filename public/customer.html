@@ -8,308 +8,284 @@
     <title>Auto Repair Hub - Customer Management &amp; Accounts</title>
     <link rel="icon" type="image/x-icon" href="favicon.ico"/>
 
-<link rel="stylesheet" href="css/tailwind.css?v=ui-shell-2"/>
-<link rel="stylesheet" href="css/style.css?v=ui-shell-2"/>
-<link rel="stylesheet" href="css/extracted.css?v=ui-shell-2"/>
-<script src="js/theme.js?v=ui-shell-2"></script>
-<link rel="stylesheet" href="css/ui.css?v=ui-shell-2"/>
+    <link rel="stylesheet" href="css/tailwind.css?v=ui-shell-3"/>
+    <link rel="stylesheet" href="css/style.css?v=ui-shell-3"/>
+    <link rel="stylesheet" href="css/extracted.css?v=ui-shell-3"/>
+    <script src="js/theme.js?v=ui-shell-3"></script>
+    <link rel="stylesheet" href="css/ui.css?v=ui-shell-3"/>
 </head>
-<body data-page="customer" data-protected="true" class="bg-surface text-on-surface antialiased relative min-h-screen">
-
-<!-- Ambient Background Glows (Glass Depth Effect) -->
-<div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
-    <div class="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-[#737575]/20 blur-[100px]"></div>
-    <div class="absolute top-1/3 -right-40 w-[30rem] h-[30rem] rounded-full bg-[#2b69fa]/15 blur-[120px]"></div>
-    <div class="absolute -bottom-40 left-1/3 w-[28rem] h-[28rem] rounded-full bg-[#008817]/15 blur-[100px]"></div>
-</div>
+<body data-page="customer" data-protected="true" class="text-on-surface antialiased relative min-h-screen">
 
 <!-- Desktop Left Sidebar -->
 <div id="sidebarSlot"></div>
 
 <!-- Main Container -->
-<div class="app-shell relative z-10">
+<div class="app-shell relative">
     <!-- Top Sticky Header -->
-    <template id="pageSearch"><input data-input="action4" class="w-full h-10 pl-9 pr-4 text-xs bg-surface-container-high rounded-lg text-on-surface placeholder:text-on-surface-variant outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-secondary transition-all border border-outline-variant/30" placeholder="Search customer, phone, email, VIN..." type="text"/></template><div id="headerSlot"></div>
+    <template id="pageSearch">
+        <input data-input="action4" class="w-full" placeholder="Search customer, phone, email, VIN..." type="text" aria-label="Search customers"/>
+    </template>
+    <div id="headerSlot"></div>
 
     <!-- Mobile Drawer Navigation -->
     <div id="drawerSlot"></div>
 
     <!-- Main Content -->
-    <main class="relative pt-16 bg-surface min-h-screen pb-20 lg:pb-8">
-        <div class="flex flex-col w-full">
-            <div class="p-space-md sm:p-space-lg lg:p-space-xl flex flex-col gap-space-lg max-w-7xl mx-auto w-full">
+    <main class="relative pt-16 min-h-screen pb-20 tablet:pb-8">
+        <div class="app-container flex flex-col gap-space-lg">
 
-                <!-- Top Action / Context Header -->
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
-                    <div class="flex flex-col gap-1">
-                        <div class="flex items-center gap-space-xs">
-                            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-wide bg-secondary-fixed text-on-secondary-fixed uppercase">CRM Database</span>
-                            <span class="text-xs text-on-surface-variant font-mono">v4.8 • Real-time DB Link</span>
-                        </div>
-                        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-on-surface flex items-center gap-2">
-                            <span>Customer Management &amp; Accounts</span>
-                        </h1>
-                        <p class="text-xs sm:text-sm text-on-surface-variant max-w-2xl leading-relaxed">
-                            Manage client vehicle profiles, contact records, communication history, and active billing accounts with real-time telematics linkage.
-                        </p>
+            <!-- Top Action / Context Header -->
+            <section class="glass-panel p-space-md tablet:p-space-lg flex flex-col tablet:flex-row tablet:items-center justify-between gap-space-md">
+                <div class="flex flex-col gap-space-xs">
+                    <div class="flex items-center gap-space-sm">
+                        <span class="badge badge-progress uppercase">CRM Database</span>
+                        <span class="type-caption text-on-surface-variant font-mono">Real-time DB Link</span>
                     </div>
-                    <div class="flex items-center gap-space-sm shrink-0">
-                        <button data-click="action7" class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface transition-all shadow-sm cursor-pointer" type="button">
-                            <span class="material-symbols-outlined text-[18px] text-on-surface-variant">file_download</span>
-                            <span>Print / Export</span>
-                        </button>
-                        <button class="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-secondary text-on-secondary hover:bg-secondary-container transition-all shadow-md hover:shadow-lg cursor-pointer" id="toggle-register-btn" type="button">
-                            <span class="material-symbols-outlined text-[18px]">person_add</span>
-                            <span>+ Register New Customer</span>
-                        </button>
-                    </div>
+                    <h1 class="page-title">Customer Management &amp; Accounts</h1>
+                    <p class="type-body-md text-on-surface-variant max-w-2xl">
+                        Manage client vehicle profiles, contact records, communication history, and active billing accounts with real-time telematics linkage.
+                    </p>
                 </div>
-
-                <!-- Quick Stats Cards -->
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-space-md">
-                    <div class="p-space-md rounded-xl bg-surface-container-low/75 backdrop-blur-2xl shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] flex flex-col justify-between relative overflow-hidden border border-outline-variant/30">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-medium text-on-surface-variant">Total Accounts</span>
-                            <span class="p-1.5 rounded-lg bg-secondary-fixed text-on-secondary-fixed material-symbols-outlined text-[18px]">group</span>
-                        </div>
-                        <div class="mt-3 flex items-baseline gap-2">
-                            <span id="statCustomerCount" class="text-2xl font-bold tracking-tight text-on-surface">0</span>
-                            <span class="text-[11px] font-semibold text-tertiary flex items-center"><span class="material-symbols-outlined text-[14px]">trending_up</span>Live</span>
-                        </div>
-                    </div>
-
-                    <div class="p-space-md rounded-xl bg-surface-container-low/75 backdrop-blur-2xl shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] flex flex-col justify-between relative overflow-hidden border border-outline-variant/30">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-medium text-on-surface-variant">Fleet &amp; VIP Accounts</span>
-                            <span class="p-1.5 rounded-lg bg-surface-container-highest text-on-surface material-symbols-outlined text-[18px]">local_shipping</span>
-                        </div>
-                        <div class="mt-3 flex items-baseline gap-2">
-                            <span class="text-2xl font-bold tracking-tight text-on-surface">Verified</span>
-                            <span class="text-[11px] font-medium text-on-surface-variant">Linked</span>
-                        </div>
-                    </div>
-
-                    <div class="p-space-md rounded-xl bg-surface-container-low/75 backdrop-blur-2xl shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] flex flex-col justify-between relative overflow-hidden border border-outline-variant/30">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-medium text-on-surface-variant">Average Vehicle / Client</span>
-                            <span class="p-1.5 rounded-lg bg-secondary-fixed text-on-secondary-fixed material-symbols-outlined text-[18px]">directions_car</span>
-                        </div>
-                        <div class="mt-3 flex items-baseline gap-2">
-                            <span class="text-2xl font-bold tracking-tight text-on-surface">1.4</span>
-                            <span class="text-[11px] font-semibold text-tertiary flex items-center">Active</span>
-                        </div>
-                    </div>
-
-                    <div class="p-space-md rounded-xl bg-surface-container-low/75 backdrop-blur-2xl shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] flex flex-col justify-between relative overflow-hidden border border-outline-variant/30">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-medium text-on-surface-variant">Retention Rate</span>
-                            <span class="p-1.5 rounded-lg bg-surface-container-highest text-on-surface material-symbols-outlined text-[18px]">verified</span>
-                        </div>
-                        <div class="mt-3 flex items-baseline gap-2">
-                            <span class="text-2xl font-bold tracking-tight text-on-surface">96.8%</span>
-                            <span class="text-[11px] font-semibold text-tertiary">High Rating</span>
-                        </div>
-                    </div>
+                <div class="flex flex-wrap items-center gap-space-sm shrink-0">
+                    <button data-click="action7" class="btn btn-secondary" type="button">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">file_download</span>
+                        <span>Print / Export</span>
+                    </button>
+                    <button class="btn" id="toggle-register-btn" type="button">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person_add</span>
+                        <span>Register New Customer</span>
+                    </button>
                 </div>
+            </section>
 
-                <!-- Quick Register Customer Card (Collapsible) -->
-                <div class="rounded-2xl bg-surface-container-low/75 backdrop-blur-2xl shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] p-space-md sm:p-space-lg flex flex-col gap-space-md transition-all duration-300 border border-outline-variant/30" id="quick-register-panel">
+            <!-- Quick Stats Cards -->
+            <section aria-label="Customer metrics" class="grid grid-cols-1 tablet:grid-cols-2 desktop:grid-cols-4 gap-gutter">
+                <article class="glass-card flex flex-col justify-between gap-space-sm">
                     <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <div class="w-8 h-8 rounded-lg bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
-                                <span class="material-symbols-outlined text-[20px]">person_add</span>
-                            </div>
-                            <div>
-                                <h2 class="text-sm sm:text-base font-bold text-on-surface tracking-tight">Quick Register Customer</h2>
-                                <p class="text-[11px] text-on-surface-variant">Create and bind an active repair ledger in seconds</p>
-                            </div>
+                        <span class="type-label text-on-surface-variant">Total Accounts</span>
+                        <span class="p-space-xs rounded-default bg-secondary-container text-on-secondary-container material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
+                    </div>
+                    <div class="flex items-baseline gap-space-sm">
+                        <span id="statCustomerCount" class="type-headline-md text-on-surface">0</span>
+                        <span class="badge badge-completed">Live</span>
+                    </div>
+                </article>
+
+                <article class="glass-card flex flex-col justify-between gap-space-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="type-label text-on-surface-variant">Fleet &amp; VIP Accounts</span>
+                        <span class="p-space-xs rounded-default bg-surface-container-high text-primary material-symbols-outlined text-[20px]" aria-hidden="true">local_shipping</span>
+                    </div>
+                    <div class="flex items-baseline gap-space-sm">
+                        <span class="type-headline-md text-on-surface">Verified</span>
+                        <span class="type-caption text-on-surface-variant">Linked</span>
+                    </div>
+                </article>
+
+                <article class="glass-card flex flex-col justify-between gap-space-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="type-label text-on-surface-variant">Avg Vehicles / Client</span>
+                        <span class="p-space-xs rounded-default bg-secondary-container text-on-secondary-container material-symbols-outlined text-[20px]" aria-hidden="true">directions_car</span>
+                    </div>
+                    <div class="flex items-baseline gap-space-sm">
+                        <span class="type-headline-md text-on-surface">1.4</span>
+                        <span class="badge badge-completed">Active</span>
+                    </div>
+                </article>
+
+                <article class="glass-card flex flex-col justify-between gap-space-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="type-label text-on-surface-variant">Retention Rate</span>
+                        <span class="p-space-xs rounded-default bg-tertiary-container text-on-tertiary-container material-symbols-outlined text-[20px]" aria-hidden="true">verified</span>
+                    </div>
+                    <div class="flex items-baseline gap-space-sm">
+                        <span class="type-headline-md text-on-surface">96.8%</span>
+                        <span class="badge badge-completed">High</span>
+                    </div>
+                </article>
+            </section>
+
+            <!-- Quick Register Customer Card (Collapsible) -->
+            <section class="glass-panel p-space-md tablet:p-space-lg flex flex-col gap-space-md" id="quick-register-panel">
+                <div class="flex items-center justify-between gap-space-sm">
+                    <div class="flex items-center gap-space-sm">
+                        <div class="w-10 h-10 rounded-default bg-secondary-container flex items-center justify-center text-on-secondary-container shrink-0">
+                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person_add</span>
                         </div>
-                        <button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer" id="collapse-toggle-btn" title="Toggle Panel" type="button">
-                            <span class="material-symbols-outlined text-[20px] transition-transform duration-200" id="collapse-icon">expand_less</span>
+                        <div>
+                            <h2 class="type-title text-on-surface">Quick Register Customer</h2>
+                            <p class="type-caption text-on-surface-variant">Create and bind an active repair ledger in seconds</p>
+                        </div>
+                    </div>
+                    <button class="icon-btn" id="collapse-toggle-btn" title="Toggle Panel" aria-label="Toggle registration form" type="button">
+                        <span class="material-symbols-outlined text-[20px]" id="collapse-icon" aria-hidden="true">expand_less</span>
+                    </button>
+                </div>
+
+                <form class="flex flex-col gap-space-md" id="customer-form" data-submit="action8">
+                    <div class="grid grid-cols-1 tablet:grid-cols-3 gap-gutter">
+                        <div class="flex flex-col gap-space-xs">
+                            <label for="input-name" class="type-label text-on-surface">
+                                Full Name <span class="text-error">*</span>
+                            </label>
+                            <input id="input-name" placeholder="e.g. Marcus Vance" required type="text"/>
+                        </div>
+
+                        <div class="flex flex-col gap-space-xs">
+                            <label for="input-phone" class="type-label text-on-surface">
+                                Phone Number <span class="text-error">*</span>
+                            </label>
+                            <input id="input-phone" placeholder="e.g. 555-019-2834" required type="tel"/>
+                        </div>
+
+                        <div class="flex flex-col gap-space-xs">
+                            <label for="input-email" class="type-label text-on-surface">
+                                Email Address
+                            </label>
+                            <input id="input-email" placeholder="e.g. m.vance@precisionfleet.com" type="email"/>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col tablet:flex-row items-start tablet:items-center justify-between gap-space-md pt-space-xs">
+                        <div class="flex items-center gap-space-xs type-caption text-on-surface-variant">
+                            <span class="material-symbols-outlined text-[18px] text-tertiary" aria-hidden="true">check_circle</span>
+                            <span>Record will sync directly with vehicle service records</span>
+                        </div>
+                        <div class="flex items-center gap-space-sm w-full tablet:w-auto justify-end">
+                            <button class="btn btn-secondary" type="reset">Clear Form</button>
+                            <button class="btn" type="submit">
+                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+                                <span>Save Customer Profile</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Filter & Search Controls -->
+            <section class="glass-panel p-space-md flex flex-col tablet:flex-row items-stretch tablet:items-center justify-between gap-space-md">
+                <div class="relative flex-1">
+                    <input class="w-full" id="customer-search-input" data-input="action9" placeholder="Search by customer name, phone, or email..." type="text" aria-label="Filter customer records"/>
+                </div>
+                <div class="flex items-center gap-space-sm">
+                    <button data-click="action10" class="btn btn-secondary" id="refresh-table-btn" title="Sync database" type="button">
+                        <span class="material-symbols-outlined text-[20px]" id="refresh-icon" aria-hidden="true">sync</span>
+                        <span>Refresh</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Customer Database Table Container -->
+            <section class="glass-panel overflow-hidden flex flex-col">
+                <div class="p-space-md flex items-center justify-between border-b border-outline-variant">
+                    <div class="flex items-center gap-space-sm">
+                        <span class="material-symbols-outlined text-[20px] text-secondary" aria-hidden="true">database</span>
+                        <h2 class="type-title text-on-surface">Verified Customer Records</h2>
+                        <span id="activeCountBadge" class="badge badge-progress">0 Records</span>
+                    </div>
+                    <span class="type-caption text-on-surface-variant font-mono hidden tablet:inline">Database Link: Active</span>
+                </div>
+
+                <div class="table-scroll">
+                    <table>
+                        <caption class="sr-only">Customer records</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col" class="w-16">ID</th>
+                                <th scope="col">Client Name &amp; Profile</th>
+                                <th scope="col">Phone Number</th>
+                                <th scope="col">Email Address</th>
+                                <th scope="col" class="text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customers-table-body">
+                            <tr>
+                                <td colspan="5" class="list-state">Loading verified customer accounts...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="p-space-md bg-surface-container-low flex flex-col tablet:flex-row items-center justify-between gap-space-sm border-t border-outline-variant">
+                    <span id="paginationInfo" class="type-caption text-on-surface-variant">
+                        Showing customer records
+                    </span>
+                    <div class="flex items-center gap-space-xs">
+                        <button aria-label="Previous page" id="prevBtn" data-click="action11" class="btn btn-secondary btn-sm" type="button">
+                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
+                        </button>
+                        <span id="pageDisplay" class="px-3 py-1 rounded-default bg-secondary text-on-secondary type-caption font-medium">1</span>
+                        <button aria-label="Next page" id="nextBtn" data-click="action12" class="btn btn-secondary btn-sm" type="button">
+                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_right</span>
                         </button>
                     </div>
-
-                    <form class="flex flex-col gap-space-md" id="customer-form" data-submit="action8">
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
-                            <!-- Full Name -->
-                            <div class="flex flex-col gap-1.5">
-                                <label for="input-name" class="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant flex items-center gap-1">
-                                    <span>Full Name</span>
-                                    <span class="text-error">*</span>
-                                </label>
-                                <div class="relative">
-                                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">badge</span>
-                                    <input class="w-full h-11 pl-9 pr-3 text-xs bg-surface-container-lowest rounded-xl text-on-surface placeholder:text-on-surface-variant outline-none focus:ring-2 focus:ring-secondary transition-all shadow-sm border border-outline-variant/30" id="input-name" placeholder="e.g. Marcus Vance" required="" type="text"/>
-                                </div>
-                            </div>
-
-                            <!-- Phone Number -->
-                            <div class="flex flex-col gap-1.5">
-                                <label for="input-phone" class="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant flex items-center gap-1">
-                                    <span>Phone Number</span>
-                                    <span class="text-error">*</span>
-                                </label>
-                                <div class="relative">
-                                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">phone</span>
-                                    <input class="w-full h-11 pl-9 pr-3 text-xs bg-surface-container-lowest rounded-xl text-on-surface placeholder:text-on-surface-variant outline-none focus:ring-2 focus:ring-secondary transition-all shadow-sm border border-outline-variant/30" id="input-phone" placeholder="e.g. 555-019-2834" required="" type="tel"/>
-                                </div>
-                            </div>
-
-                            <!-- Email Address -->
-                            <div class="flex flex-col gap-1.5">
-                                <label for="input-email" class="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant flex items-center gap-1">
-                                    <span>Email Address</span>
-                                </label>
-                                <div class="relative">
-                                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">mail</span>
-                                    <input class="w-full h-11 pl-9 pr-3 text-xs bg-surface-container-lowest rounded-xl text-on-surface placeholder:text-on-surface-variant outline-none focus:ring-2 focus:ring-secondary transition-all shadow-sm border border-outline-variant/30" id="input-email" placeholder="e.g. m.vance@precisionfleet.com" type="email"/>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-md pt-space-xs">
-                            <div class="flex items-center gap-2 flex-wrap text-xs text-on-surface-variant">
-                                <span class="material-symbols-outlined text-[16px] text-tertiary">check_circle</span>
-                                <span>Record will sync directly with vehicle service records</span>
-                            </div>
-                            <div class="flex items-center gap-space-sm w-full sm:w-auto justify-end">
-                                <button class="px-4 py-2 text-xs font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-xl transition-colors cursor-pointer" type="reset">
-                                    Clear Form
-                                </button>
-                                <button class="flex items-center gap-1.5 px-5 py-2.5 bg-secondary text-on-secondary rounded-xl text-xs font-semibold hover:bg-secondary-container transition-all shadow-md cursor-pointer" type="submit">
-                                    <span class="material-symbols-outlined text-[16px]">check_circle</span>
-                                    <span>+ Save Customer Profile</span>
-                                </button>
-                            </div>
-                        </div>
-                    </form>
                 </div>
+            </section>
 
-                <!-- Filter & Search Controls -->
-                <div class="p-space-md rounded-2xl bg-surface-container-low/75 backdrop-blur-2xl shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-space-md border border-outline-variant/30">
-                    <div class="relative flex-1">
-                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
-                        <input class="w-full h-10 pl-9 pr-4 text-xs bg-surface-container-lowest/90 backdrop-blur-xl rounded-xl text-on-surface placeholder:text-on-surface-variant outline-none focus:ring-1 focus:ring-secondary transition-all border border-outline-variant/30" id="customer-search-input" data-input="action9" placeholder="Search by customer name, phone, or email..." type="text"/>
+            <!-- Telematics & Fleet Customer Insights -->
+            <section aria-label="Customer insights" class="grid grid-cols-1 desktop:grid-cols-3 gap-gutter">
+                <article class="glass-card flex flex-col gap-space-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="type-label uppercase tracking-wider text-on-surface-variant">Fleet vs Private Ratio</span>
+                        <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">pie_chart</span>
                     </div>
-                    <div class="flex items-center gap-space-sm flex-wrap">
-                        <button data-click="action10" class="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-surface-container-lowest/90 backdrop-blur-xl hover:bg-surface-container-high text-on-surface rounded-xl transition-colors cursor-pointer border border-outline-variant/30" id="refresh-table-btn" title="Sync database" type="button" data-ui-action="secondary">
-                            <span class="material-symbols-outlined text-[16px] text-on-surface-variant" id="refresh-icon">sync</span>
-                            <span>Refresh</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Customer Database Table Container -->
-                <div class="rounded-2xl bg-surface-container-low/75 backdrop-blur-2xl shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] overflow-hidden flex flex-col border border-outline-variant/30">
-                    <div class="p-space-md bg-surface-container-lowest/80 backdrop-blur-md flex items-center justify-between border-b border-outline-variant/20">
-                        <div class="flex items-center gap-2">
-                            <span class="material-symbols-outlined text-[20px] text-secondary">database</span>
-                            <span class="text-xs sm:text-sm font-bold text-on-surface">Verified Customer Records</span>
-                            <span id="activeCountBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-container-highest text-on-surface-variant">0 Records</span>
+                    <div class="flex items-center gap-space-md my-auto">
+                        <div class="relative w-20 h-20 shrink-0">
+                            <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
+                                <path class="text-surface-container-highest" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4"></path>
+                                <path class="text-secondary" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="68, 100" stroke-linecap="round" stroke-width="4"></path>
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center type-caption font-semibold text-on-surface">68%</div>
                         </div>
-                        <span class="text-xs text-on-surface-variant font-mono hidden sm:inline">Database Link: Active</span>
-                    </div>
-
-                    <div class="overflow-x-auto w-full">
-                        <table class="w-full text-left text-xs min-w-[720px]"><caption class="sr-only">Customer records</caption>
-                            <thead>
-                                <tr class="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant bg-surface-container/60">
-                                    <th scope="col" class="py-3.5 px-space-md w-14">ID</th>
-                                    <th scope="col" class="py-3.5 px-space-md">Client Name &amp; Profile</th>
-                                    <th scope="col" class="py-3.5 px-space-md">Phone Number</th>
-                                    <th scope="col" class="py-3.5 px-space-md">Email Address</th>
-                                    <th scope="col" class="py-3.5 px-space-md text-center">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-surface-container-low text-on-surface" id="customers-table-body">
-                                <tr>
-                                    <td colspan="5" class="py-8 text-center text-on-surface-variant italic">Loading verified customer accounts...</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- Pagination & Summary Bar -->
-                    <div class="p-space-md bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-space-sm border-t border-outline-variant/20">
-                        <span id="paginationInfo" class="text-xs text-on-surface-variant">
-                            Showing customer records
-                        </span>
-                        <div class="flex items-center gap-1">
-                            <button aria-label="Chevron Left" id="prevBtn" data-click="action11" class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed" type="button"><span class="material-symbols-outlined">chevron_left</span></button>
-                            <span id="pageDisplay" class="px-3 py-1 rounded-lg bg-secondary text-on-secondary text-xs font-bold shadow-xs">1</span>
-                            <button aria-label="Chevron Right" id="nextBtn" data-click="action12" class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed" type="button"><span class="material-symbols-outlined">chevron_right</span></button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Telematics & Fleet Customer Insights -->
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-space-md">
-                    <div class="p-space-md rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col gap-3 border border-outline-variant/30">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-on-surface uppercase tracking-wider">Fleet vs Private Ratio</span>
-                            <span class="material-symbols-outlined text-secondary text-[18px]">pie_chart</span>
-                        </div>
-                        <div class="flex items-center gap-4 my-auto">
-                            <div class="relative w-20 h-20 shrink-0">
-                                <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
-                                    <path class="text-surface-container-highest" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4"></path>
-                                    <path class="text-secondary" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="68, 100" stroke-linecap="round" stroke-width="4"></path>
-                                </svg>
-                                <div class="absolute inset-0 flex items-center justify-center font-bold text-xs text-on-surface">68%</div>
+                        <div class="flex flex-col gap-space-xs type-caption">
+                            <div class="flex items-center gap-space-xs">
+                                <span class="w-2.5 h-2.5 rounded-full bg-secondary" aria-hidden="true"></span>
+                                <span class="text-on-surface font-medium">Commercial Fleets (68%)</span>
                             </div>
-                            <div class="flex flex-col gap-1 text-xs">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
-                                    <span class="text-on-surface font-medium">Commercial Fleets (68%)</span>
-                                </div>
-                                <div class="flex items-center gap-1.5">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-surface-container-highest"></span>
-                                    <span class="text-on-surface-variant font-medium">Private Owners (32%)</span>
-                                </div>
-                                <span class="text-[11px] text-tertiary mt-1 font-semibold">High client loyalty benchmark</span>
+                            <div class="flex items-center gap-space-xs">
+                                <span class="w-2.5 h-2.5 rounded-full bg-surface-container-highest" aria-hidden="true"></span>
+                                <span class="text-on-surface-variant font-medium">Private Owners (32%)</span>
                             </div>
+                            <span class="text-tertiary font-medium">High client loyalty benchmark</span>
                         </div>
                     </div>
+                </article>
 
-                    <div class="p-space-md rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col gap-3 border border-outline-variant/30">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-on-surface uppercase tracking-wider">Service Cadence</span>
-                            <span class="material-symbols-outlined text-secondary text-[18px]">calendar_month</span>
+                <article class="glass-card flex flex-col gap-space-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="type-label uppercase tracking-wider text-on-surface-variant">Service Cadence</span>
+                        <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">calendar_month</span>
+                    </div>
+                    <div class="flex flex-col gap-space-xs my-auto">
+                        <div class="flex justify-between type-caption">
+                            <span class="text-on-surface-variant">Scheduled Regular Inspections</span>
+                            <span class="font-semibold text-on-surface">88% on track</span>
                         </div>
-                        <div class="flex flex-col gap-2 my-auto">
-                            <div class="flex justify-between text-xs">
-                                <span class="text-on-surface-variant">Scheduled Regular Inspections</span>
-                                <span class="font-bold text-on-surface">88% on track</span>
-                            </div>
-                            <div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
-                                <div class="extracted-style-8 h-full bg-secondary rounded-full"></div>
-                            </div>
-                            <p class="text-[11px] text-on-surface-variant mt-1">Automatic maintenance reminders active across active accounts.</p>
+                        <div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
+                            <div class="extracted-style-8 h-full bg-secondary rounded-full"></div>
+                        </div>
+                        <p class="type-caption text-on-surface-variant mt-1">Automatic maintenance reminders active across active accounts.</p>
+                    </div>
+                </article>
+
+                <article class="glass-card flex flex-col justify-between gap-space-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="type-label uppercase tracking-wider text-on-surface-variant">Customer Support</span>
+                        <span class="material-symbols-outlined text-tertiary text-[20px]" aria-hidden="true">support_agent</span>
+                    </div>
+                    <div class="flex items-center gap-space-sm">
+                        <div class="w-10 h-10 rounded-default bg-tertiary-container text-on-tertiary-container flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">mark_email_read</span>
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="type-label text-on-surface">Automated Notifications</span>
+                            <span class="type-caption text-on-surface-variant">SMS &amp; Email status updates triggered upon service completion</span>
                         </div>
                     </div>
+                    <span class="type-caption font-medium text-secondary">Direct Customer Channels Active</span>
+                </article>
+            </section>
 
-                    <div class="p-space-md rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col justify-between border border-outline-variant/30">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-on-surface uppercase tracking-wider">Customer Support Hotline</span>
-                            <span class="material-symbols-outlined text-tertiary text-[18px]">support_agent</span>
-                        </div>
-                        <div class="flex items-center gap-3 my-2">
-                            <div class="w-10 h-10 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center shrink-0">
-                                <span class="material-symbols-outlined text-[20px]">mark_email_read</span>
-                            </div>
-                            <div class="flex flex-col">
-                                <span class="text-xs font-bold text-on-surface">Automated Notifications</span>
-                                <span class="text-[11px] text-on-surface-variant">SMS &amp; Email status updates triggered upon service completion</span>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between text-[11px] font-semibold text-secondary">
-                            <span>Direct Customer Channels Active</span>
-                            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
         </div>
     </main>
 </div>
@@ -317,13 +293,12 @@
 <!-- Mobile Bottom Navigation Bar -->
 <div id="bottomNavSlot"></div>
 
-<script src="js/common.js?v=ui-shell-2"></script>
-<script src="js/layout.js?v=ui-shell-2"></script>
-<script src="js/toast.js?v=ui-shell-2"></script>
-<script src="js/modal.js?v=ui-shell-2"></script>
-<script src="js/api.js?v=ui-shell-2"></script>
-<script src="js/idle.js?v=ui-shell-2"></script>
-
-<script src="js/customer.js?v=ui-shell-2"></script>
+<script src="js/common.js?v=ui-shell-3"></script>
+<script src="js/layout.js?v=ui-shell-3"></script>
+<script src="js/toast.js?v=ui-shell-3"></script>
+<script src="js/modal.js?v=ui-shell-3"></script>
+<script src="js/api.js?v=ui-shell-3"></script>
+<script src="js/idle.js?v=ui-shell-3"></script>
+<script src="js/customer.js?v=ui-shell-3"></script>
 </body>
 </html>

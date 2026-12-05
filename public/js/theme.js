@@ -1,3 +1,2 @@
-const savedTheme = localStorage.getItem('theme') || 'light';
-document.documentElement.setAttribute('data-theme', savedTheme);
-document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+document.documentElement.setAttribute('data-theme', 'light');
+document.documentElement.classList.remove('dark');

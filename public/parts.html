@@ -8,353 +8,330 @@
     <title>Auto Repair Hub - Inventory &amp; Parts Warehouse</title>
     <link rel="icon" type="image/x-icon" href="favicon.ico"/>
 
-<link rel="stylesheet" href="css/tailwind.css?v=ui-shell-2"/>
-<link rel="stylesheet" href="css/style.css?v=ui-shell-2"/>
-<link rel="stylesheet" href="css/extracted.css?v=ui-shell-2"/>
-<script src="js/theme.js?v=ui-shell-2"></script>
-<link rel="stylesheet" href="css/ui.css?v=ui-shell-2"/>
+    <link rel="stylesheet" href="css/tailwind.css?v=ui-shell-3"/>
+    <link rel="stylesheet" href="css/style.css?v=ui-shell-3"/>
+    <link rel="stylesheet" href="css/extracted.css?v=ui-shell-3"/>
+    <script src="js/theme.js?v=ui-shell-3"></script>
+    <link rel="stylesheet" href="css/ui.css?v=ui-shell-3"/>
 </head>
-<body data-page="parts" data-protected="true" class="bg-surface text-on-surface antialiased relative min-h-screen">
-
-<!-- Ambient Background Glows Shining Through Glass -->
-<div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
-    <div class="absolute -top-32 -left-20 w-[600px] h-[600px] rounded-full bg-[#2b69fa]/15 blur-[120px]"></div>
-    <div class="absolute top-[35%] -right-32 w-[550px] h-[550px] rounded-full bg-[#008817]/15 blur-[100px]"></div>
-    <div class="absolute -bottom-40 left-[20%] w-[500px] h-[500px] rounded-full bg-[#737575]/20 blur-[100px]"></div>
-</div>
+<body data-page="parts" data-protected="true" class="text-on-surface antialiased relative min-h-screen">
 
 <!-- Desktop Left Sidebar -->
 <div id="sidebarSlot"></div>
 
 <!-- Main Container -->
-<div class="app-shell">
+<div class="app-shell relative">
     <!-- Top Sticky Header -->
-    <template id="pageSearch"><input id="headerSearch" data-input="action4" class="w-full h-10 pl-9 pr-4 text-xs bg-surface-container-high rounded-lg text-on-surface placeholder:text-on-surface-variant outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-secondary transition-all border border-outline-variant/30" placeholder="Search SKU, part name, inventory..." type="text"/></template><div id="headerSlot"></div>
+    <template id="pageSearch">
+        <input id="headerSearch" data-input="action4" class="w-full" placeholder="Search SKU, part name, inventory..." type="text" aria-label="Search parts"/>
+    </template>
+    <div id="headerSlot"></div>
 
     <!-- Mobile Drawer Navigation -->
     <div id="drawerSlot"></div>
 
     <!-- Main Content -->
-    <main class="relative pt-16 bg-transparent min-h-screen pb-20 lg:pb-8">
-        <div class="flex flex-col w-full">
-            <div class="p-space-md sm:p-space-lg lg:p-space-xl flex flex-col gap-space-lg max-w-7xl mx-auto w-full">
+    <main class="relative pt-16 min-h-screen pb-20 tablet:pb-8">
+        <div class="app-container flex flex-col gap-space-lg">
 
-                <!-- Top Action & Overview Header -->
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
-                    <div class="flex flex-col gap-1 min-w-0">
-                        <div class="flex items-center gap-space-xs">
-                            <span class="text-xs font-semibold uppercase tracking-wider text-secondary">Warehouse Hub</span>
-                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-tertiary-fixed text-on-tertiary-fixed font-semibold">Live Sync Active</span>
-                        </div>
-                        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-on-surface">Inventory &amp; Parts Warehouse</h1>
-                        <p class="text-xs sm:text-sm text-on-surface-variant max-w-2xl">
-                            Monitor stock levels, SKUs, reorder thresholds, supplier pricing, and active maintenance parts across bay service stations.
-                        </p>
+            <!-- Top Action & Overview Header -->
+            <section class="glass-panel p-space-md tablet:p-space-lg flex flex-col desktop:flex-row desktop:items-center justify-between gap-space-md">
+                <div class="flex flex-col gap-space-xs min-w-0">
+                    <div class="flex items-center gap-space-sm">
+                        <span class="type-caption font-medium uppercase tracking-wider text-secondary">Warehouse Hub</span>
+                        <span class="badge badge-completed">Live Sync Active</span>
                     </div>
+                    <h1 class="page-title">Inventory &amp; Parts Warehouse</h1>
+                    <p class="type-body-md text-on-surface-variant max-w-2xl">
+                        Monitor stock levels, SKUs, reorder thresholds, supplier pricing, and active maintenance parts across bay service stations.
+                    </p>
+                </div>
 
-                    <div class="flex flex-wrap items-center gap-space-xs sm:gap-space-sm self-start lg:self-center">
-                        <button data-click="action7" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container-high text-xs font-semibold text-on-surface hover:bg-surface-container-highest transition-all shadow-sm cursor-pointer" type="button">
-                            <span class="material-symbols-outlined text-[18px]">barcode_scanner</span>
-                            <span>Filter Barcode</span>
+                <div class="flex flex-wrap items-center gap-space-sm shrink-0">
+                    <button data-click="action7" class="btn btn-secondary btn-sm" type="button">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">barcode_scanner</span>
+                        <span>Filter Barcode</span>
+                    </button>
+                    <button data-click="action8" class="btn btn-secondary btn-sm" type="button">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_shipping</span>
+                        <span>Restock Alerts</span>
+                        <span id="lowStockHeaderBadge" class="badge badge-progress">0</span>
+                    </button>
+                    <button class="btn" data-click="action5" type="button">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_box</span>
+                        <span>Add Inventory Part</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Quick Stats Metric Ribbons -->
+            <section aria-label="Inventory metrics" class="grid grid-cols-1 tablet:grid-cols-2 desktop:grid-cols-4 gap-gutter">
+                <article class="glass-card flex items-center justify-between gap-space-sm">
+                    <div class="flex flex-col gap-space-xs">
+                        <span class="type-caption uppercase tracking-wider text-on-surface-variant">Total SKU Catalog</span>
+                        <span id="statTotalCatalog" class="type-headline-md text-on-surface">0</span>
+                        <span class="type-caption text-tertiary font-medium">Active SKUs</span>
+                    </div>
+                    <div class="w-11 h-11 rounded-md bg-secondary-container flex items-center justify-center text-on-secondary-container shrink-0">
+                        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">inventory</span>
+                    </div>
+                </article>
+
+                <article class="glass-card flex items-center justify-between gap-space-sm">
+                    <div class="flex flex-col gap-space-xs">
+                        <span class="type-caption uppercase tracking-wider text-on-surface-variant">Stocked &amp; Optimal</span>
+                        <span id="statStockedCount" class="type-headline-md text-tertiary">0</span>
+                        <span class="type-caption text-on-surface-variant">High fill reliability</span>
+                    </div>
+                    <div class="w-11 h-11 rounded-md bg-tertiary-container text-on-tertiary-container flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">check_circle</span>
+                    </div>
+                </article>
+
+                <article class="glass-card flex items-center justify-between gap-space-sm">
+                    <div class="flex flex-col gap-space-xs">
+                        <span class="type-caption uppercase tracking-wider text-on-surface-variant">Low Stock Warnings</span>
+                        <span id="statLowStockCount" class="type-headline-md text-error">0</span>
+                        <span class="type-caption text-error font-medium">Reorder needed</span>
+                    </div>
+                    <div class="w-11 h-11 rounded-md bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">notification_important</span>
+                    </div>
+                </article>
+
+                <article class="glass-card flex items-center justify-between gap-space-sm">
+                    <div class="flex flex-col gap-space-xs">
+                        <span class="type-caption uppercase tracking-wider text-on-surface-variant">Inventory Status</span>
+                        <span class="type-headline-md text-on-surface">Ready</span>
+                        <span class="type-caption text-tertiary font-medium">Live Database Link</span>
+                    </div>
+                    <div class="w-11 h-11 rounded-md bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">verified</span>
+                    </div>
+                </article>
+            </section>
+
+            <!-- Add Part Interactive Card -->
+            <section class="glass-panel p-space-md tablet:p-space-lg flex flex-col gap-space-md" id="add-part-form">
+                <div class="flex items-center justify-between gap-space-sm">
+                    <div class="flex items-center gap-space-sm">
+                        <div class="w-10 h-10 rounded-default bg-secondary-container flex items-center justify-center text-on-secondary-container shrink-0">
+                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">package_2</span>
+                        </div>
+                        <div>
+                            <h2 class="type-title text-on-surface">Quick Add Inventory Part</h2>
+                            <p class="type-caption text-on-surface-variant">Enter details to automatically create stock records and register barcode logs.</p>
+                        </div>
+                    </div>
+                    <span class="hidden tablet:inline-flex badge badge-progress">Live MariaDB Entry</span>
+                </div>
+
+                <form class="flex flex-col gap-space-md" id="new-part-form" data-submit="action9">
+                    <div class="grid grid-cols-1 tablet:grid-cols-2 desktop:grid-cols-5 gap-gutter">
+                        <div class="flex flex-col gap-space-xs">
+                            <label for="input-name" class="type-label text-on-surface">Part Name *</label>
+                            <input id="input-name" placeholder="Synthetic Oil 5W-30" required type="text"/>
+                        </div>
+                        <div class="flex flex-col gap-space-xs">
+                            <label for="input-sku" class="type-label text-on-surface">Part Number (SKU) *</label>
+                            <input class="uppercase font-mono" id="input-sku" placeholder="OIL-5W30-QT" required type="text"/>
+                        </div>
+                        <div class="flex flex-col gap-space-xs">
+                            <label for="input-price" class="type-label text-on-surface">Unit Price ($) *</label>
+                            <input class="w-full" id="input-price" min="0" placeholder="8.99" required step="0.01" type="number"/>
+                        </div>
+                        <div class="flex flex-col gap-space-xs">
+                            <label for="input-qty" class="type-label text-on-surface">Stock Quantity *</label>
+                            <input id="input-qty" min="0" placeholder="25" required type="number"/>
+                        </div>
+                        <div class="flex flex-col gap-space-xs">
+                            <label for="input-min" class="type-label text-on-surface">Min Stock Alert *</label>
+                            <input id="input-min" min="1" placeholder="5" required type="number" value="5"/>
+                        </div>
+                    </div>
+                    <div class="flex flex-col tablet:flex-row items-stretch tablet:items-center justify-between gap-space-sm pt-space-xs">
+                        <div class="flex items-center gap-space-xs type-caption text-on-surface-variant">
+                            <span class="material-symbols-outlined text-[18px] text-tertiary" aria-hidden="true">check_circle</span>
+                            <span>Immediate sync to parts catalog and bay dispatch</span>
+                        </div>
+                        <button class="btn" type="submit">
+                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span>
+                            <span>Add Inventory Part</span>
                         </button>
-                        <button data-click="action8" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container-high text-xs font-semibold text-on-surface hover:bg-surface-container-highest transition-all shadow-sm cursor-pointer" type="button">
-                            <span class="material-symbols-outlined text-[18px]">local_shipping</span>
-                            <span>Restock Alerts</span>
-                            <span id="lowStockHeaderBadge" class="px-1.5 py-0.2 rounded-full bg-secondary text-on-secondary text-[10px] font-bold">0</span>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Inventory Filter & Action Bar -->
+            <section class="glass-panel p-space-md flex flex-col tablet:flex-row items-stretch tablet:items-center justify-between gap-space-sm">
+                <div class="flex flex-1 items-center gap-space-xs min-w-0">
+                    <input class="w-full max-w-md" id="table-search" data-input="action10" placeholder="Search part name, SKU #..." type="text" aria-label="Search parts table"/>
+                    <button class="btn btn-secondary" data-click="action11" type="button">Search</button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-space-xs">
+                    <button class="btn btn-secondary" id="low-stock-toggle" data-click="action8" type="button">
+                        <span class="material-symbols-outlined text-[20px] text-warning" aria-hidden="true">warning</span>
+                        <span>Show Low Stock Only</span>
+                    </button>
+                    <button class="btn btn-secondary" data-click="action12" type="button" data-ui-action="secondary">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sync</span>
+                        <span>Refresh</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Inventory Data Table Container -->
+            <section class="glass-panel overflow-hidden flex flex-col">
+                <div class="table-scroll">
+                    <table>
+                        <caption class="sr-only">Parts inventory records</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col" class="w-16">ID</th>
+                                <th scope="col">Part #</th>
+                                <th scope="col">Name &amp; Category</th>
+                                <th scope="col" class="text-right">Unit Price</th>
+                                <th scope="col">Stock Health</th>
+                                <th scope="col" class="text-center">Min Alert</th>
+                                <th scope="col" class="text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-table-body">
+                            <tr>
+                                <td colspan="7" class="list-state">Loading inventory catalog from database...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="flex flex-col tablet:flex-row items-center justify-between gap-space-sm p-space-md bg-surface-container-low border-t border-outline-variant">
+                    <span id="paginationInfo" class="type-caption text-on-surface-variant">Showing items</span>
+                    <div class="flex items-center gap-space-xs">
+                        <button aria-label="Previous page" id="prevBtn" data-click="action13" class="btn btn-secondary btn-sm" type="button">
+                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
                         </button>
-                        <button class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-secondary text-on-secondary text-xs font-semibold hover:bg-secondary-container transition-all shadow-sm cursor-pointer" data-click="action5" type="button">
-                            <span class="material-symbols-outlined text-[18px]">add_box</span>
-                            <span>+ Add Inventory Part</span>
+                        <span id="pageNumberDisplay" class="px-3 py-1 rounded-default type-caption font-medium bg-secondary text-on-secondary">1</span>
+                        <button aria-label="Next page" id="nextBtn" data-click="action14" class="btn btn-secondary btn-sm" type="button">
+                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_right</span>
                         </button>
                     </div>
                 </div>
+            </section>
 
-                <!-- Quick Stats Metric Ribbons -->
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-space-sm">
-                    <div class="p-space-md rounded-xl bg-surface-container-low/75 backdrop-blur-2xl shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] hover:bg-surface-container/70 transition-all flex items-center justify-between border border-outline-variant/30">
-                        <div class="flex flex-col">
-                            <span class="text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">Total SKU Catalog</span>
-                            <span id="statTotalCatalog" class="text-xl sm:text-2xl font-bold text-on-surface mt-0.5">0</span>
-                            <span class="text-[11px] text-tertiary font-medium mt-1 flex items-center gap-0.5">
-                                <span class="material-symbols-outlined text-[14px]">arrow_upward</span> Active SKUs
-                            </span>
-                        </div>
-                        <div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
-                            <span class="material-symbols-outlined text-[22px]">inventory</span>
-                        </div>
-                    </div>
-
-                    <div class="p-space-md rounded-xl bg-surface-container-low/75 backdrop-blur-2xl shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] hover:bg-surface-container/70 transition-all flex items-center justify-between border border-outline-variant/30">
-                        <div class="flex flex-col">
-                            <span class="text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">Stocked &amp; Optimal</span>
-                            <span id="statStockedCount" class="text-xl sm:text-2xl font-bold text-tertiary mt-0.5">0</span>
-                            <span class="text-[11px] text-on-surface-variant mt-1">High fill reliability</span>
-                        </div>
-                        <div class="w-10 h-10 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center">
-                            <span class="material-symbols-outlined text-[22px]">check_circle</span>
-                        </div>
-                    </div>
-
-                    <div class="p-space-md rounded-xl bg-surface-container-low/75 backdrop-blur-2xl shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] hover:bg-surface-container/70 transition-all flex items-center justify-between border border-outline-variant/30">
-                        <div class="flex flex-col">
-                            <span class="text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">Low Stock Warnings</span>
-                            <span id="statLowStockCount" class="text-xl sm:text-2xl font-bold text-error mt-0.5">0</span>
-                            <span class="text-[11px] text-error font-medium mt-1 flex items-center gap-0.5">
-                                <span class="material-symbols-outlined text-[14px]">warning</span> Reorder needed
-                            </span>
-                        </div>
-                        <div class="w-10 h-10 rounded-lg bg-error-container text-on-error-container flex items-center justify-center">
-                            <span class="material-symbols-outlined text-[22px]">notification_important</span>
-                        </div>
-                    </div>
-
-                    <div class="p-space-md rounded-xl bg-surface-container-low/75 backdrop-blur-2xl shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] hover:bg-surface-container/70 transition-all flex items-center justify-between border border-outline-variant/30">
-                        <div class="flex flex-col">
-                            <span class="text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">Inventory Status</span>
-                            <span class="text-xl sm:text-2xl font-bold text-on-surface mt-0.5">Ready</span>
-                            <span class="text-[11px] text-tertiary font-semibold mt-1">Live Database Link</span>
-                        </div>
-                        <div class="w-10 h-10 rounded-lg bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center">
-                            <span class="material-symbols-outlined text-[22px]">verified</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Add Part Interactive Card -->
-                <div class="p-space-md sm:p-space-lg rounded-2xl bg-surface-container-low/75 backdrop-blur-2xl shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] flex flex-col gap-space-md relative overflow-hidden border border-outline-variant/30" id="add-part-form">
-                    <div class="flex items-center justify-between pb-space-xs">
-                        <div class="flex items-center gap-2">
-                            <div class="w-8 h-8 rounded-lg bg-secondary-fixed flex items-center justify-center text-secondary">
-                                <span class="material-symbols-outlined text-[18px]">package_2</span>
-                            </div>
-                            <div>
-                                <h2 class="text-base font-bold text-on-surface">Quick Add Inventory Part</h2>
-                                <p class="text-xs text-on-surface-variant">Enter details to automatically create stock records and register barcode logs.</p>
-                            </div>
-                        </div>
-                        <span class="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-secondary px-2.5 py-1 rounded bg-secondary-fixed">
-                            <span class="material-symbols-outlined text-[14px]">bolt</span> Live MariaDB Entry
-                        </span>
-                    </div>
-
-                    <form class="flex flex-col gap-space-md" id="new-part-form" data-submit="action9">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-space-sm sm:gap-space-md">
-                            <div class="flex flex-col gap-1 sm:col-span-2 lg:col-span-1">
-                                <label for="input-name" class="text-xs font-semibold text-on-surface">Part Name *</label>
-                                <input class="h-10 px-3 text-xs rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:ring-1 focus:ring-secondary transition-all outline-none border border-outline-variant/30" id="input-name" placeholder="Synthetic Oil 5W-30" required="" type="text"/>
-                            </div>
-                            <div class="flex flex-col gap-1">
-                                <label for="input-sku" class="text-xs font-semibold text-on-surface">Part Number (SKU) *</label>
-                                <input class="h-10 px-3 text-xs uppercase font-mono rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:ring-1 focus:ring-secondary transition-all outline-none border border-outline-variant/30" id="input-sku" placeholder="OIL-5W30-QT" required="" type="text"/>
-                            </div>
-                            <div class="flex flex-col gap-1">
-                                <label for="input-price" class="text-xs font-semibold text-on-surface">Unit Price ($) *</label>
-                                <div class="relative">
-                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-on-surface-variant font-semibold">$</span>
-                                    <input class="w-full h-10 pl-6 pr-3 text-xs rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:ring-1 focus:ring-secondary transition-all outline-none border border-outline-variant/30" id="input-price" min="0" placeholder="8.99" required="" step="0.01" type="number"/>
-                                </div>
-                            </div>
-                            <div class="flex flex-col gap-1">
-                                <label for="input-qty" class="text-xs font-semibold text-on-surface">Stock Quantity *</label>
-                                <input class="h-10 px-3 text-xs rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:ring-1 focus:ring-secondary transition-all outline-none border border-outline-variant/30" id="input-qty" min="0" placeholder="25" required="" type="number"/>
-                            </div>
-                            <div class="flex flex-col gap-1">
-                                <label for="input-min" class="text-xs font-semibold text-on-surface">Min Stock Alert *</label>
-                                <input class="h-10 px-3 text-xs rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:ring-1 focus:ring-secondary transition-all outline-none border border-outline-variant/30" id="input-min" min="1" placeholder="5" required="" type="number" value="5"/>
-                            </div>
-                        </div>
-                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-space-sm pt-space-xs">
-                            <div class="flex items-center gap-2 text-xs text-on-surface-variant">
-                                <span class="material-symbols-outlined text-[16px] text-tertiary">check_circle</span>
-                                <span>Immediate sync to parts catalog and bay dispatch</span>
-                            </div>
-                            <button class="inline-flex items-center justify-center gap-1.5 px-6 py-2.5 bg-secondary text-on-secondary text-xs font-semibold rounded-lg hover:bg-secondary-container transition-all shadow-sm cursor-pointer" type="submit">
-                                <span class="material-symbols-outlined text-[18px]">add_circle</span>
-                                <span>Add Inventory Part</span>
-                            </button>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- Inventory Filter & Action Bar -->
-                <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-space-sm bg-surface-container-low/75 backdrop-blur-2xl shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] p-space-sm sm:p-space-md rounded-xl border border-outline-variant/30">
-                    <div class="flex flex-1 items-center gap-space-xs min-w-0">
-                        <div class="relative flex-1 max-w-md">
-                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
-                            <input class="w-full h-10 pl-9 pr-3 text-xs bg-surface-container-low rounded-lg text-on-surface placeholder:text-on-surface-variant outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-secondary transition-all border border-outline-variant/20" id="table-search" data-input="action10" placeholder="Search part name, SKU #..." type="text"/>
-                        </div>
-                        <button class="px-3 py-2 h-10 text-xs font-semibold bg-surface-container hover:bg-surface-container-high rounded-lg text-on-surface transition-colors cursor-pointer" data-click="action11" type="button">
-                            Search
-                        </button>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-space-xs">
-                        <button class="inline-flex items-center gap-1.5 px-3 py-2 h-10 text-xs font-semibold rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors cursor-pointer border border-outline-variant/20" id="low-stock-toggle" data-click="action8" type="button">
-                            <span class="text-error font-bold">⚠️</span>
-                            <span>Show Low Stock Only</span>
-                        </button>
-                        <button class="inline-flex items-center gap-1 px-3 py-2 h-10 text-xs font-semibold rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors cursor-pointer border border-outline-variant/20" data-click="action12" type="button" data-ui-action="secondary">
-                            <span class="material-symbols-outlined text-[16px]">sync</span>
-                            <span>Refresh</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Inventory Data Table Container -->
-                <div class="rounded-2xl bg-surface-container-low/75 backdrop-blur-2xl shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] overflow-hidden flex flex-col border border-outline-variant/30">
-                    <div class="overflow-x-auto w-full">
-                        <table class="w-full text-left border-collapse min-w-[760px]"><caption class="sr-only">Parts records</caption>
-                            <thead>
-                                <tr class="bg-surface-container-low/70 text-[11px] uppercase tracking-wider font-semibold text-on-surface-variant">
-                                    <th scope="col" class="py-3.5 px-4 w-14">ID</th>
-                                    <th scope="col" class="py-3.5 px-4">Part #</th>
-                                    <th scope="col" class="py-3.5 px-4">Name &amp; Category</th>
-                                    <th scope="col" class="py-3.5 px-4 text-right">Unit Price</th>
-                                    <th scope="col" class="py-3.5 px-4">Stock Health</th>
-                                    <th scope="col" class="py-3.5 px-4 text-center">Min Alert</th>
-                                    <th scope="col" class="py-3.5 px-4 text-right">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody class="text-xs divide-y divide-surface-container-low" id="inventory-table-body">
-                                <tr>
-                                    <td colspan="7" class="py-8 text-center text-on-surface-variant italic">Loading inventory catalog from database...</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- Pagination / Footer Metadata Bar -->
-                    <div class="flex flex-col sm:flex-row items-center justify-between gap-space-sm p-space-md bg-surface-container-low/40 border-t border-outline-variant/20">
-                        <span id="paginationInfo" class="text-xs text-on-surface-variant">
-                            Showing items
-                        </span>
-                        <div class="flex items-center gap-1">
-                            <button aria-label="Chevron Left" id="prevBtn" data-click="action13" class="p-1.5 rounded bg-surface-container hover:bg-surface-container-high text-on-surface disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed" type="button"><span class="material-symbols-outlined">chevron_left</span></button>
-                            <span id="pageNumberDisplay" class="px-3 py-1 rounded text-xs font-bold bg-secondary text-on-secondary">1</span>
-                            <button aria-label="Chevron Right" id="nextBtn" data-click="action14" class="p-1.5 rounded bg-surface-container hover:bg-surface-container-high text-on-surface disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed" type="button"><span class="material-symbols-outlined">chevron_right</span></button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Storage Bay Map & Restock Supply Insight Bento Card -->
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-space-md">
-                    <div class="lg:col-span-2 p-space-md sm:p-space-lg rounded-2xl bg-surface-container-low/75 backdrop-blur-2xl shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] flex flex-col justify-between gap-space-md border border-outline-variant/30">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <span class="material-symbols-outlined text-secondary text-[20px]">warehouse</span>
-                                <h3 class="text-sm font-bold text-on-surface">Parts Warehouse Bay Allocation</h3>
-                            </div>
-                            <span class="text-[11px] text-on-surface-variant font-medium">Zone A (Fast Moving) &amp; Zone B</span>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm">
-                            <div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col gap-1 border border-outline-variant/20">
-                                <div class="flex items-center justify-between text-[11px]">
-                                    <span class="text-on-surface-variant">Zone A • Fluids &amp; Oils</span>
-                                    <span class="font-bold text-tertiary">84%</span>
-                                </div>
-                                <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
-                                    <div class="extracted-style-5 h-full bg-tertiary rounded-full"></div>
-                                </div>
-                                <span class="text-[10px] text-on-surface-variant">Rack 1-4 • 620 units capacity</span>
-                            </div>
-                            <div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col gap-1 border border-outline-variant/20">
-                                <div class="flex items-center justify-between text-[11px]">
-                                    <span class="text-on-surface-variant">Zone B • Brake &amp; Suspension</span>
-                                    <span class="font-bold text-secondary">62%</span>
-                                </div>
-                                <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
-                                    <div class="extracted-style-6 h-full bg-secondary rounded-full"></div>
-                                </div>
-                                <span class="text-[10px] text-on-surface-variant">Rack 5-8 • 340 units capacity</span>
-                            </div>
-                            <div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col gap-1 border border-outline-variant/20">
-                                <div class="flex items-center justify-between text-[11px]">
-                                    <span class="text-on-surface-variant">Zone C • Electronics &amp; Ignition</span>
-                                    <span class="font-bold text-error">91%</span>
-                                </div>
-                                <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
-                                    <div class="extracted-style-7 h-full bg-error rounded-full"></div>
-                                </div>
-                                <span class="text-[10px] text-on-surface-variant">Rack 9-12 • 180 units capacity</span>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between pt-2 border-t border-surface-container-low text-xs text-on-surface-variant">
-                            <span class="flex items-center gap-1">
-                                <span class="material-symbols-outlined text-[14px] text-tertiary">shield</span>
-                                All workshop hazardous fluids stored per OSHA standards
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="p-space-md sm:p-space-lg rounded-2xl bg-surface-container-low/75 backdrop-blur-2xl shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] flex flex-col justify-between gap-space-md border border-outline-variant/30">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-sm font-bold text-on-surface">Supplier Expedited Orders</h3>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-secondary-fixed text-on-secondary-fixed">PO In-Transit</span>
-                        </div>
-                        <div class="flex flex-col gap-2.5">
-                            <div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low border border-outline-variant/20">
-                                <div class="flex items-center gap-2">
-                                    <span class="material-symbols-outlined text-secondary text-[18px]">local_shipping</span>
-                                    <div class="flex flex-col">
-                                        <span class="text-xs font-semibold text-on-surface">AutoNation Direct</span>
-                                        <span class="text-[10px] text-on-surface-variant">12 AGM Batteries • PO-9941</span>
-                                    </div>
-                                </div>
-                                <span class="text-[11px] font-bold text-secondary">Today 3 PM</span>
-                            </div>
-                            <div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low border border-outline-variant/20">
-                                <div class="flex items-center gap-2">
-                                    <span class="material-symbols-outlined text-tertiary text-[18px]">done_all</span>
-                                    <div class="flex flex-col">
-                                        <span class="text-xs font-semibold text-on-surface">Bosch OEM Supplies</span>
-                                        <span class="text-[10px] text-on-surface-variant">30 Brake Rotor Sets • PO-9920</span>
-                                    </div>
-                                </div>
-                                <span class="text-[11px] font-bold text-tertiary">Delivered</span>
-                            </div>
-                        </div>
-                        <button data-click="action15" class="w-full py-2 rounded-lg bg-surface-container text-xs font-semibold text-on-surface hover:bg-surface-container-high transition-colors flex items-center justify-center gap-1 cursor-pointer border border-outline-variant/30" type="button">
-                            <span class="material-symbols-outlined text-[16px]">receipt_long</span>
-                            <span>View All Purchase Orders</span>
-                        </button>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Interactive Stock Adjustment Modal Dialog -->
-            <div class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center p-4" id="stock-modal" role="dialog" aria-modal="true" aria-labelledby="modal-part-name">
-                <div class="w-full max-w-sm rounded-2xl bg-surface-container-low/95 backdrop-blur-2xl p-space-lg shadow-xl flex flex-col gap-space-md border border-outline-variant/40" data-click="action6">
+            <!-- Storage Bay Map & Restock Supply Insight -->
+            <section aria-label="Warehouse zones and orders" class="grid grid-cols-1 desktop:grid-cols-3 gap-gutter">
+                <article class="desktop:col-span-2 glass-card flex flex-col justify-between gap-space-md">
                     <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <span class="material-symbols-outlined text-secondary text-[20px]">edit_note</span>
-                            <h4 class="text-base font-bold text-on-surface">Adjust Part Stock</h4>
+                        <div class="flex items-center gap-space-xs">
+                            <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">warehouse</span>
+                            <h3 class="type-title text-on-surface">Parts Warehouse Bay Allocation</h3>
                         </div>
-                        <button aria-label="Close" class="text-on-surface-variant hover:text-on-surface cursor-pointer" data-click="action16" type="button"><span class="material-symbols-outlined">close</span></button>
+                        <span class="type-caption text-on-surface-variant">Zone A (Fast Moving) &amp; Zone B</span>
                     </div>
-                    <div class="flex flex-col gap-1">
-                        <span class="text-xs font-semibold text-on-surface truncate" id="modal-part-name"></span>
-                        <span class="text-[11px] font-mono text-secondary" id="modal-part-sku"></span>
-                    </div>
-                    <div class="flex flex-col gap-1.5">
-                        <label for="modal-qty-input" class="text-xs font-medium text-on-surface-variant">Updated Quantity in Bin</label>
-                        <div class="flex items-center gap-2">
-                            <button class="w-10 h-10 rounded-lg bg-surface-container font-bold text-on-surface hover:bg-surface-container-high flex items-center justify-center cursor-pointer" data-click="action17" type="button">-</button>
-                            <input class="h-10 text-center flex-1 rounded-lg bg-surface-container-low font-bold text-sm text-on-surface outline-none focus:ring-1 focus:ring-secondary border border-outline-variant/30" id="modal-qty-input" min="0" type="number"/>
-                            <button class="w-10 h-10 rounded-lg bg-surface-container font-bold text-on-surface hover:bg-surface-container-high flex items-center justify-center cursor-pointer" data-click="action18" type="button">+</button>
+                    <div class="grid grid-cols-1 tablet:grid-cols-3 gap-space-sm">
+                        <div class="p-space-sm rounded-default bg-surface-container-lowest flex flex-col gap-space-xs border border-outline-variant">
+                            <div class="flex items-center justify-between type-caption">
+                                <span class="text-on-surface-variant">Zone A • Fluids &amp; Oils</span>
+                                <span class="font-semibold text-tertiary">84%</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+                                <div class="extracted-style-5 h-full bg-tertiary rounded-full"></div>
+                            </div>
+                            <span class="type-caption text-on-surface-variant">Rack 1-4 • 620 units capacity</span>
+                        </div>
+                        <div class="p-space-sm rounded-default bg-surface-container-lowest flex flex-col gap-space-xs border border-outline-variant">
+                            <div class="flex items-center justify-between type-caption">
+                                <span class="text-on-surface-variant">Zone B • Brake &amp; Suspension</span>
+                                <span class="font-semibold text-secondary">62%</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+                                <div class="extracted-style-6 h-full bg-secondary rounded-full"></div>
+                            </div>
+                            <span class="type-caption text-on-surface-variant">Rack 5-8 • 340 units capacity</span>
+                        </div>
+                        <div class="p-space-sm rounded-default bg-surface-container-lowest flex flex-col gap-space-xs border border-outline-variant">
+                            <div class="flex items-center justify-between type-caption">
+                                <span class="text-on-surface-variant">Zone C • Electronics &amp; Ignition</span>
+                                <span class="font-semibold text-error">91%</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+                                <div class="extracted-style-7 h-full bg-error rounded-full"></div>
+                            </div>
+                            <span class="type-caption text-on-surface-variant">Rack 9-12 • 180 units capacity</span>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2 pt-2">
-                        <button class="flex-1 py-2 text-xs font-semibold rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors cursor-pointer" data-click="action16" type="button">
-                            Cancel
-                        </button>
-                        <button class="flex-1 py-2 text-xs font-semibold rounded-lg bg-secondary text-on-secondary hover:bg-secondary-container transition-colors shadow-sm cursor-pointer" data-click="action19" type="button">
-                            Save Changes
-                        </button>
+                    <div class="flex items-center gap-space-xs pt-space-sm border-t border-outline-variant type-caption text-on-surface-variant">
+                        <span class="material-symbols-outlined text-[16px] text-tertiary" aria-hidden="true">shield</span>
+                        <span>All workshop hazardous fluids stored per OSHA standards</span>
+                    </div>
+                </article>
+
+                <article class="glass-card flex flex-col justify-between gap-space-md">
+                    <div class="flex items-center justify-between">
+                        <h3 class="type-title text-on-surface">Supplier Expedited Orders</h3>
+                        <span class="badge badge-progress">PO In-Transit</span>
+                    </div>
+                    <div class="flex flex-col gap-space-sm">
+                        <div class="flex items-center justify-between p-space-sm rounded-default bg-surface-container-lowest border border-outline-variant">
+                            <div class="flex items-center gap-space-xs">
+                                <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">local_shipping</span>
+                                <div class="flex flex-col">
+                                    <span class="type-label text-on-surface">AutoNation Direct</span>
+                                    <span class="type-caption text-on-surface-variant">12 AGM Batteries • PO-9941</span>
+                                </div>
+                            </div>
+                            <span class="type-caption font-semibold text-secondary">Today 3 PM</span>
+                        </div>
+                        <div class="flex items-center justify-between p-space-sm rounded-default bg-surface-container-lowest border border-outline-variant">
+                            <div class="flex items-center gap-space-xs">
+                                <span class="material-symbols-outlined text-tertiary text-[20px]" aria-hidden="true">done_all</span>
+                                <div class="flex flex-col">
+                                    <span class="type-label text-on-surface">Bosch OEM Supplies</span>
+                                    <span class="type-caption text-on-surface-variant">30 Brake Rotor Sets • PO-9920</span>
+                                </div>
+                            </div>
+                            <span class="type-caption font-semibold text-tertiary">Delivered</span>
+                        </div>
+                    </div>
+                    <button data-click="action15" class="btn btn-secondary w-full" type="button">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+                        <span>View All Purchase Orders</span>
+                    </button>
+                </article>
+            </section>
+
+        </div>
+
+        <!-- Interactive Stock Adjustment Modal Dialog -->
+        <div class="modal-overlay active hidden" id="stock-modal" role="dialog" aria-modal="true" aria-labelledby="modal-part-name">
+            <div class="modal-dialog flex flex-col gap-space-md" data-click="action6">
+                <div class="modal-header">
+                    <div class="flex items-center gap-space-xs">
+                        <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">edit_note</span>
+                        <h3>Adjust Part Stock</h3>
+                    </div>
+                    <button aria-label="Close" class="modal-close-btn" data-click="action16" type="button">
+                        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                    </button>
+                </div>
+                <div class="flex flex-col gap-space-xs">
+                    <span class="type-label text-on-surface truncate" id="modal-part-name"></span>
+                    <span class="type-caption font-mono text-secondary" id="modal-part-sku"></span>
+                </div>
+                <div class="flex flex-col gap-space-xs">
+                    <label for="modal-qty-input" class="type-label text-on-surface">Updated Quantity in Bin</label>
+                    <div class="flex items-center gap-space-xs">
+                        <button class="btn btn-secondary" data-click="action17" type="button" aria-label="Decrease quantity">-</button>
+                        <input class="text-center flex-1 font-semibold" id="modal-qty-input" min="0" type="number"/>
+                        <button class="btn btn-secondary" data-click="action18" type="button" aria-label="Increase quantity">+</button>
                     </div>
                 </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-click="action16" type="button">Cancel</button>
+                    <button class="btn" data-click="action19" type="button">Save Changes</button>
+                </div>
             </div>
-
         </div>
     </main>
 </div>
@@ -362,13 +339,12 @@
 <!-- Mobile Bottom Navigation Bar -->
 <div id="bottomNavSlot"></div>
 
-<script src="js/common.js?v=ui-shell-2"></script>
-<script src="js/layout.js?v=ui-shell-2"></script>
-<script src="js/toast.js?v=ui-shell-2"></script>
-<script src="js/modal.js?v=ui-shell-2"></script>
-<script src="js/api.js?v=ui-shell-2"></script>
-<script src="js/idle.js?v=ui-shell-2"></script>
-
-<script src="js/parts.js?v=ui-shell-2"></script>
+<script src="js/common.js?v=ui-shell-3"></script>
+<script src="js/layout.js?v=ui-shell-3"></script>
+<script src="js/toast.js?v=ui-shell-3"></script>
+<script src="js/modal.js?v=ui-shell-3"></script>
+<script src="js/api.js?v=ui-shell-3"></script>
+<script src="js/idle.js?v=ui-shell-3"></script>
+<script src="js/parts.js?v=ui-shell-3"></script>
 </body>
 </html>

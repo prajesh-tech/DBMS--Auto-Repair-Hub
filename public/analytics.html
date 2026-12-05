@@ -10,63 +10,53 @@
 
     <script src="vendor/chart-4.4.8.umd.min.js"></script>
 
-<link rel="stylesheet" href="css/tailwind.css?v=ui-shell-2"/>
-<link rel="stylesheet" href="css/style.css?v=ui-shell-2"/>
-<link rel="stylesheet" href="css/extracted.css?v=ui-shell-2"/>
-<script src="js/theme.js?v=ui-shell-2"></script>
-<link rel="stylesheet" href="css/ui.css?v=ui-shell-2"/>
+    <link rel="stylesheet" href="css/tailwind.css?v=ui-shell-3"/>
+    <link rel="stylesheet" href="css/style.css?v=ui-shell-3"/>
+    <link rel="stylesheet" href="css/extracted.css?v=ui-shell-3"/>
+    <script src="js/theme.js?v=ui-shell-3"></script>
+    <link rel="stylesheet" href="css/ui.css?v=ui-shell-3"/>
 </head>
-<body data-page="analytics" data-protected="true" class="bg-background font-body-md text-on-surface antialiased selection:bg-secondary/30 selection:text-secondary relative min-h-screen">
-
-<!-- Ambient Glow Orbs -->
-<div class="fixed inset-0 pointer-events-none -z-10 overflow-hidden">
-    <div class="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-primary-container/20 blur-[100px]"></div>
-    <div class="absolute top-1/3 -right-40 w-[30rem] h-[30rem] rounded-full bg-secondary-container/15 blur-[120px]"></div>
-    <div class="absolute -bottom-40 left-1/3 w-[28rem] h-[28rem] rounded-full bg-tertiary-container/15 blur-[100px]"></div>
-</div>
+<body data-page="analytics" data-protected="true" class="text-on-surface antialiased relative min-h-screen">
 
 <!-- Desktop Left Sidebar -->
 <div id="sidebarSlot"></div>
 
-<!-- Mobile Navigation Drawer Overlay (Hidden by Default) -->
+<!-- Mobile Navigation Drawer Overlay -->
 <div id="drawerSlot"></div>
 
 <!-- Main Viewport Layout -->
 <div class="app-shell flex flex-col min-h-screen">
     <!-- Top Sticky Header -->
-    <template id="pageSearch"><input type="text" placeholder="Search VIN, jobs, parts..." class="bg-transparent border-none outline-none text-xs w-full text-on-surface placeholder:text-outline"/></template><div id="headerSlot"></div>
+    <template id="pageSearch">
+        <input type="text" placeholder="Search VIN, jobs, parts..." class="w-full" aria-label="Search analytics"/>
+    </template>
+    <div id="headerSlot"></div>
 
     <!-- Main Analytics Content -->
-    <main class="w-full pt-20 px-gutter-mobile lg:px-gutter pb-space-xl flex-1 bg-transparent">
-        <div class="flex flex-col w-full gap-y-6">
+    <main class="w-full pt-16 pb-20 tablet:pb-8 flex-1">
+        <div class="app-container flex flex-col gap-space-lg">
 
             <!-- Header & Filter Bar -->
-            <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
-                <div class="flex flex-col gap-1">
-                    <div class="flex items-center gap-2">
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-container/20 text-secondary font-label-sm text-label-sm uppercase tracking-wider font-semibold">
-                            Telemetry • Live Hub Active
-                        </span>
-                    </div>
-                    <h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight font-semibold">Shop Analytics &amp; Performance</h1>
-                    <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">
+            <section class="glass-panel p-space-md tablet:p-space-lg flex flex-col desktop:flex-row desktop:items-end justify-between gap-space-md">
+                <div class="flex flex-col gap-space-xs">
+                    <span class="badge badge-progress w-fit uppercase">Telemetry • Live Hub Active</span>
+                    <h1 class="page-title">Shop Analytics &amp; Performance</h1>
+                    <p class="type-body-md text-on-surface-variant max-w-2xl">
                         Real-time financial yield, diagnostic workload, and inventory turnover across active shop bays.
                     </p>
                 </div>
 
                 <!-- Segmented Control & Actions -->
-                <div class="flex flex-wrap items-center gap-3">
-                    <!-- Segmented Timeframe Switcher -->
-                    <div class="flex items-center bg-surface-container-lowest/90 backdrop-blur-xl p-1 rounded-full shadow-inner border border-outline-variant/30">
-                        <button data-click="action6" class="timeframe-btn px-3.5 py-1.5 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer" type="button">Today</button>
-                        <button data-click="action7" class="timeframe-btn px-3.5 py-1.5 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer" type="button">This Week</button>
-                        <button data-click="action8" class="timeframe-btn active-timeframe px-4 py-1.5 rounded-full font-label-md text-label-md text-on-secondary bg-secondary shadow-[0_0_14px_rgba(0,80,215,0.35)] transition-all font-semibold cursor-pointer" type="button">This Month</button>
-                        <button data-click="action9" class="timeframe-btn px-3.5 py-1.5 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors hidden sm:inline-block cursor-pointer" type="button">This Year</button>
-                        <button data-click="action10" class="timeframe-btn px-3.5 py-1.5 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors hidden md:inline-block cursor-pointer" type="button">All Time</button>
+                <div class="flex flex-wrap items-center gap-space-sm">
+                    <div class="flex items-center bg-surface-container-lowest p-1 rounded-default border border-outline-variant type-caption font-medium text-on-surface-variant" role="group" aria-label="Analytics timeframe">
+                        <button data-click="action6" class="timeframe-btn px-3 py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer" type="button">Today</button>
+                        <button data-click="action7" class="timeframe-btn px-3 py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer" type="button">This Week</button>
+                        <button data-click="action8" class="timeframe-btn active-timeframe px-3 py-1.5 rounded-sm text-on-secondary bg-secondary font-medium cursor-pointer" type="button">This Month</button>
+                        <button data-click="action9" class="timeframe-btn px-3 py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface transition-colors hidden tablet:inline-block cursor-pointer" type="button">This Year</button>
+                        <button data-click="action10" class="timeframe-btn px-3 py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface transition-colors hidden tablet:inline-block cursor-pointer" type="button">All Time</button>
                     </div>
 
-                    <!-- Hidden select element for legacy DOM compatibility -->
-                    <select id="timeframeSelect" class="hidden" data-change="action11">
+                    <select id="timeframeSelect" class="hidden" data-change="action11" aria-label="Timeframe select">
                         <option value="today">Today</option>
                         <option value="week">Week</option>
                         <option value="month" selected>Month</option>
@@ -74,412 +64,354 @@
                         <option value="all">All</option>
                     </select>
 
-                    <!-- Quick Action Buttons -->
-                    <div class="flex items-center gap-2">
-                        <button data-click="action12" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-secondary hover:brightness-110 text-on-secondary font-label-md text-label-md transition-all shadow-[0_4px_16px_rgba(0,80,215,0.35)] font-semibold cursor-pointer" type="button">
-                            <span class="material-symbols-outlined text-[18px]">download</span>
-                            <span>Export Report</span>
-                        </button>
-                    </div>
+                    <button data-click="action12" class="btn" type="button">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">download</span>
+                        <span>Export Report</span>
+                    </button>
                 </div>
-            </div>
+            </section>
 
-            <!-- Top Metric Cards Row (4 Columns Grid) -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <!-- Card 1: Total Revenue -->
-                <div class="relative overflow-hidden rounded-xl bg-surface-container-low/75 backdrop-blur-2xl p-5 shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] border border-outline-variant/30 hover:bg-surface-container/70 transition-all flex flex-col justify-between group">
-                    <div class="absolute -right-10 -top-10 w-28 h-28 rounded-full bg-secondary/10 blur-2xl group-hover:bg-secondary/20 transition-all pointer-events-none"></div>
+            <!-- Top Metric Cards Row -->
+            <section aria-label="Analytics metrics" class="grid grid-cols-1 tablet:grid-cols-2 desktop:grid-cols-4 gap-gutter">
+                <article class="glass-card flex flex-col justify-between gap-space-md">
                     <div class="flex items-start justify-between">
-                        <div class="flex flex-col">
-                            <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-medium">Total Revenue</span>
-                            <span id="statRevenue" class="font-data-metric text-data-metric font-bold text-on-surface mt-1">$0.00</span>
+                        <div class="flex flex-col gap-space-xs">
+                            <span class="type-caption uppercase tracking-wider text-on-surface-variant">Total Revenue</span>
+                            <span id="statRevenue" class="type-headline-md text-on-surface">$0.00</span>
                         </div>
-                        <div class="p-2.5 rounded-xl bg-surface-container-highest/60 text-secondary">
-                            <span class="material-symbols-outlined text-[24px]">payments</span>
+                        <div class="p-space-sm rounded-default bg-secondary-container text-on-secondary-container">
+                            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">payments</span>
                         </div>
                     </div>
-                    <div class="mt-4 flex items-center justify-between">
-                        <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary/15 text-tertiary font-label-sm text-label-sm font-semibold">
-                            <span class="material-symbols-outlined text-[14px]">trending_up</span>
-                            <span>Live Net Completed</span>
-                        </div>
-                        <svg class="w-16 h-6 text-tertiary" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 64 24">
+                    <div class="flex items-center justify-between">
+                        <span class="badge badge-completed">Live Net Completed</span>
+                        <svg class="w-16 h-6 text-tertiary" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 64 24" aria-hidden="true">
                             <polyline points="2,19 18,14 34,17 48,6 62,4"></polyline>
                         </svg>
                     </div>
-                </div>
+                </article>
 
-                <!-- Card 2: Active Jobs -->
-                <div class="relative overflow-hidden rounded-xl bg-surface-container-low/75 backdrop-blur-2xl p-5 shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] border border-outline-variant/30 hover:bg-surface-container/70 transition-all flex flex-col justify-between group">
-                    <div class="absolute -right-10 -top-10 w-28 h-28 rounded-full bg-primary/10 blur-2xl group-hover:bg-primary/20 transition-all pointer-events-none"></div>
+                <article class="glass-card flex flex-col justify-between gap-space-md">
                     <div class="flex items-start justify-between">
-                        <div class="flex flex-col">
-                            <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-medium">Active Service Jobs</span>
-                            <span id="statActiveJobs" class="font-data-metric text-data-metric font-bold text-on-surface mt-1">0</span>
+                        <div class="flex flex-col gap-space-xs">
+                            <span class="type-caption uppercase tracking-wider text-on-surface-variant">Active Service Jobs</span>
+                            <span id="statActiveJobs" class="type-headline-md text-on-surface">0</span>
                         </div>
-                        <div class="p-2.5 rounded-xl bg-surface-container-highest/60 text-secondary">
-                            <span class="material-symbols-outlined text-[24px]">garage</span>
+                        <div class="p-space-sm rounded-default bg-surface-container-high text-primary">
+                            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">garage</span>
                         </div>
                     </div>
-                    <div class="mt-4 flex items-center justify-between">
-                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary-container/20 text-secondary font-label-sm text-label-sm font-medium">
-                            <span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
-                            <span id="statJobsPill">In Progress &amp; Pending</span>
-                        </div>
-                        <span id="statTotalServices" class="font-label-sm text-label-sm text-on-surface-variant">0 Total</span>
+                    <div class="flex items-center justify-between">
+                        <span id="statJobsPill" class="badge badge-progress">In Progress &amp; Pending</span>
+                        <span id="statTotalServices" class="type-caption text-on-surface-variant">0 Total</span>
                     </div>
-                </div>
+                </article>
 
-                <!-- Card 3: Parts Stock Alert -->
-                <div class="relative overflow-hidden rounded-xl bg-surface-container-low/75 backdrop-blur-2xl p-5 shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] border border-outline-variant/30 hover:bg-surface-container/70 transition-all flex flex-col justify-between group">
-                    <div class="absolute -right-10 -top-10 w-28 h-28 rounded-full bg-error/15 blur-2xl group-hover:bg-error/25 transition-all pointer-events-none"></div>
+                <article class="glass-card flex flex-col justify-between gap-space-md">
                     <div class="flex items-start justify-between">
-                        <div class="flex flex-col">
-                            <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-medium">Parts Inventory</span>
-                            <div class="flex items-baseline gap-2 mt-1">
-                                <span id="statPartsRevenue" class="font-data-metric text-data-metric font-bold text-secondary">$0.00</span>
+                        <div class="flex flex-col gap-space-xs">
+                            <span class="type-caption uppercase tracking-wider text-on-surface-variant">Parts Inventory</span>
+                            <span id="statPartsRevenue" class="type-headline-md text-on-surface">$0.00</span>
+                        </div>
+                        <div class="p-space-sm rounded-default bg-secondary-container text-on-secondary-container">
+                            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">inventory_2</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between bg-surface-container-lowest px-space-sm py-space-xs rounded-default border border-outline-variant">
+                        <span class="type-caption text-on-surface-variant">Component Sales</span>
+                        <a href="parts.html" class="type-caption text-secondary hover:underline font-medium">Manage Parts →</a>
+                    </div>
+                </article>
+
+                <article class="glass-card flex flex-col justify-between gap-space-md">
+                    <div class="flex items-start justify-between">
+                        <div class="flex flex-col gap-space-xs">
+                            <span class="type-caption uppercase tracking-wider text-on-surface-variant">Total Customers</span>
+                            <span id="statCustomers" class="type-headline-md text-on-surface">0</span>
+                        </div>
+                        <div class="p-space-sm rounded-default bg-tertiary-container text-on-tertiary-container">
+                            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">group</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span id="statCompletedJobs" class="badge badge-completed">0 Completed</span>
+                        <span id="statAvgInvoice" class="type-caption text-on-surface-variant">Avg $0.00</span>
+                    </div>
+                </article>
+            </section>
+
+            <!-- Main Analytics Grid -->
+            <div class="grid grid-cols-1 desktop:grid-cols-12 gap-space-lg items-start">
+                <!-- LEFT COLUMN: Main Charts -->
+                <div class="desktop:col-span-8 flex flex-col gap-space-lg">
+                    <!-- Chart A: Revenue Breakdown -->
+                    <section class="glass-panel p-space-md tablet:p-space-lg flex flex-col gap-space-md">
+                        <div class="flex flex-col tablet:flex-row tablet:items-center justify-between gap-space-md">
+                            <div>
+                                <h2 class="type-title text-on-surface">Revenue Breakdown: Parts vs. Labor</h2>
+                                <p class="type-caption text-on-surface-variant">Monthly yield allocation across technician labor hours and replacement components</p>
                             </div>
-                        </div>
-                        <div class="p-2.5 rounded-xl bg-secondary/10 text-secondary">
-                            <span class="material-symbols-outlined text-[24px]">inventory_2</span>
-                        </div>
-                    </div>
-                    <div class="mt-4 flex items-center justify-between">
-                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary/10 text-secondary font-label-sm text-label-sm">
-                            <span>Component Sales</span>
-                        </div>
-                        <a href="parts.html" class="font-label-sm text-label-sm text-secondary hover:underline font-semibold">Manage Parts ➔</a>
-                    </div>
-                </div>
-
-                <!-- Card 4: Total Customers & Completed Jobs -->
-                <div class="relative overflow-hidden rounded-xl bg-surface-container-low/75 backdrop-blur-2xl p-5 shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] border border-outline-variant/30 hover:bg-surface-container/70 transition-all flex flex-col justify-between group">
-                    <div class="absolute -right-10 -top-10 w-28 h-28 rounded-full bg-tertiary/10 blur-2xl group-hover:bg-tertiary/20 transition-all pointer-events-none"></div>
-                    <div class="flex items-start justify-between">
-                        <div class="flex flex-col">
-                            <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-medium">Total Customers</span>
-                            <span id="statCustomers" class="font-data-metric text-data-metric font-bold text-on-surface mt-1">0</span>
-                        </div>
-                        <div class="p-2.5 rounded-xl bg-surface-container-highest/60 text-tertiary">
-                            <span class="material-symbols-outlined text-[24px]">group</span>
-                        </div>
-                    </div>
-                    <div class="mt-4 flex items-center justify-between">
-                        <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-tertiary/15 text-tertiary font-label-sm text-label-sm font-semibold">
-                            <span class="material-symbols-outlined text-[14px]">check_circle</span>
-                            <span id="statCompletedJobs">0 Completed</span>
-                        </div>
-                        <span id="statAvgInvoice" class="font-label-sm text-label-sm text-on-surface-variant">Avg $0.00</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Main Analytics Grid: Left 65% / Right 35% on Desktop -->
-            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-                <!-- LEFT COLUMN: Main Charts (Col Span 8 of 12) -->
-                <div class="xl:col-span-8 flex flex-col gap-6">
-                    <!-- Chart A: Revenue Breakdown: Parts vs. Labor -->
-                    <div class="relative overflow-hidden rounded-xl bg-surface-container-low/80 backdrop-blur-2xl p-6 shadow-[0_8px_32px_0_rgba(0,0,0,0.15)] border border-outline-variant/30 flex flex-col gap-6">
-                        <!-- Header & Legends -->
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <div class="flex flex-col">
-                                <h2 class="font-headline-md text-headline-md text-on-surface font-semibold tracking-tight">Revenue Breakdown: Parts vs. Labor</h2>
-                                <span class="font-body-sm text-body-sm text-on-surface-variant">Monthly yield allocation across technician labor hours and replacement components</span>
-                            </div>
-                            <!-- Chart Legend -->
-                            <div class="flex flex-wrap items-center gap-4 font-label-sm text-label-sm">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="w-3 h-3 rounded-sm bg-secondary shadow-[0_0_8px_rgba(0,80,215,0.4)]"></span>
+                            <div class="flex flex-wrap items-center gap-space-md type-caption">
+                                <div class="flex items-center gap-space-xs">
+                                    <span class="w-3 h-3 rounded-sm bg-secondary" aria-hidden="true"></span>
                                     <span class="text-on-surface-variant">Parts (<span id="legendParts">$0.00</span>)</span>
                                 </div>
-                                <div class="flex items-center gap-1.5">
-                                    <span class="w-3 h-3 rounded-sm bg-secondary-container shadow-[0_0_8px_rgba(43,105,250,0.4)]"></span>
+                                <div class="flex items-center gap-space-xs">
+                                    <span class="w-3 h-3 rounded-sm bg-secondary-fixed-dim" aria-hidden="true"></span>
                                     <span class="text-on-surface-variant">Labor (<span id="legendLabor">$0.00</span>)</span>
                                 </div>
-                                <div class="flex items-center gap-1.5">
-                                    <span class="w-4 h-0.5 bg-tertiary relative flex items-center justify-center">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
-                                    </span>
+                                <div class="flex items-center gap-space-xs">
+                                    <span class="w-3 h-3 rounded-full bg-tertiary" aria-hidden="true"></span>
                                     <span class="text-on-surface font-medium">Daily Revenue Curve</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Chart.js Canvas Container -->
                         <div class="relative w-full h-80 pt-2">
                             <canvas id="revenueChart"></canvas>
                         </div>
-                    </div>
+                    </section>
 
                     <!-- Chart B: Revenue by Service Type -->
-                    <div class="relative overflow-hidden rounded-xl bg-surface-container-low/80 backdrop-blur-2xl p-6 shadow-[0_8px_32px_0_rgba(0,0,0,0.15)] border border-outline-variant/30 flex flex-col md:flex-row items-center justify-between gap-8">
-                        <div class="flex flex-col gap-2 max-w-sm">
-                            <div class="flex items-center gap-2">
-                                <span class="material-symbols-outlined text-secondary text-[20px]">pie_chart</span>
-                                <h3 class="font-headline-md text-headline-md text-on-surface font-semibold tracking-tight">Revenue by Service Type</h3>
+                    <section class="glass-panel p-space-md tablet:p-space-lg flex flex-col tablet:flex-row items-center justify-between gap-space-lg">
+                        <div class="flex flex-col gap-space-xs max-w-sm w-full">
+                            <div class="flex items-center gap-space-xs">
+                                <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">pie_chart</span>
+                                <h2 class="type-title text-on-surface">Revenue by Service Type</h2>
                             </div>
-                            <p class="font-body-sm text-body-sm text-on-surface-variant">
+                            <p class="type-caption text-on-surface-variant">
                                 Service job revenue segmentation across core diagnostic work and maintenance orders this period.
                             </p>
 
-                            <!-- Donut Detail Legend List -->
-                            <div class="mt-4 flex flex-col gap-2.5">
-                                <!-- 1: Oil Change -->
-                                <div class="flex items-center justify-between p-2 rounded-lg bg-surface-container/40 hover:bg-surface-container/70 transition-colors">
-                                    <div class="flex items-center gap-2.5">
-                                        <span class="w-3 h-3 rounded-full bg-secondary shadow-[0_0_8px_rgba(0,80,215,0.6)]"></span>
-                                        <span class="font-label-md text-label-md text-on-surface font-medium">Oil Change &amp; Fluids</span>
+                            <div class="mt-space-sm flex flex-col gap-space-xs">
+                                <div class="flex items-center justify-between p-space-sm rounded-default bg-surface-container-lowest border border-outline-variant">
+                                    <div class="flex items-center gap-space-xs">
+                                        <span class="w-3 h-3 rounded-full bg-secondary" aria-hidden="true"></span>
+                                        <span class="type-label text-on-surface">Oil Change &amp; Fluids</span>
                                     </div>
-                                    <div class="flex items-center gap-3">
-                                        <span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-secondary/15 text-secondary font-semibold">38%</span>
-                                        <span class="font-label-md text-label-md text-on-surface font-semibold" id="segOilChange">$501,600</span>
+                                    <div class="flex items-center gap-space-sm">
+                                        <span class="badge badge-progress">38%</span>
+                                        <span class="type-label text-on-surface" id="segOilChange">$0</span>
                                     </div>
                                 </div>
 
-                                <!-- 2: Brake Repair -->
-                                <div class="flex items-center justify-between p-2 rounded-lg bg-surface-container/40 hover:bg-surface-container/70 transition-colors">
-                                    <div class="flex items-center gap-2.5">
-                                        <span class="w-3 h-3 rounded-full bg-secondary-container shadow-[0_0_8px_rgba(43,105,250,0.6)]"></span>
-                                        <span class="font-label-md text-label-md text-on-surface font-medium">Brake Systems &amp; Rotors</span>
+                                <div class="flex items-center justify-between p-space-sm rounded-default bg-surface-container-lowest border border-outline-variant">
+                                    <div class="flex items-center gap-space-xs">
+                                        <span class="w-3 h-3 rounded-full bg-secondary-fixed-dim" aria-hidden="true"></span>
+                                        <span class="type-label text-on-surface">Brake Systems &amp; Rotors</span>
                                     </div>
-                                    <div class="flex items-center gap-3">
-                                        <span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-secondary-container/20 text-secondary font-semibold">32%</span>
-                                        <span class="font-label-md text-label-md text-on-surface font-semibold" id="segBrakes">$422,400</span>
-                                    </div>
-                                </div>
-
-                                <!-- 3: Diagnostic & Electrical -->
-                                <div class="flex items-center justify-between p-2 rounded-lg bg-surface-container/40 hover:bg-surface-container/70 transition-colors">
-                                    <div class="flex items-center gap-2.5">
-                                        <span class="w-3 h-3 rounded-full bg-tertiary shadow-[0_0_8px_rgba(0,108,16,0.6)]"></span>
-                                        <span class="font-label-md text-label-md text-on-surface font-medium">Diagnostic &amp; Electrical</span>
-                                    </div>
-                                    <div class="flex items-center gap-3">
-                                        <span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-tertiary/20 text-tertiary font-semibold">18%</span>
-                                        <span class="font-label-md text-label-md text-on-surface font-semibold" id="segDiagnostic">$237,600</span>
+                                    <div class="flex items-center gap-space-sm">
+                                        <span class="badge badge-progress">32%</span>
+                                        <span class="type-label text-on-surface" id="segBrakes">$0</span>
                                     </div>
                                 </div>
 
-                                <!-- 4: Transmission & Engine -->
-                                <div class="flex items-center justify-between p-2 rounded-lg bg-surface-container/40 hover:bg-surface-container/70 transition-colors">
-                                    <div class="flex items-center gap-2.5">
-                                        <span class="w-3 h-3 rounded-full bg-primary shadow-[0_0_8px_rgba(90,92,92,0.4)]"></span>
-                                        <span class="font-label-md text-label-md text-on-surface font-medium">Transmission &amp; Engine</span>
+                                <div class="flex items-center justify-between p-space-sm rounded-default bg-surface-container-lowest border border-outline-variant">
+                                    <div class="flex items-center gap-space-xs">
+                                        <span class="w-3 h-3 rounded-full bg-tertiary" aria-hidden="true"></span>
+                                        <span class="type-label text-on-surface">Diagnostic &amp; Electrical</span>
                                     </div>
-                                    <div class="flex items-center gap-3">
-                                        <span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-semibold">12%</span>
-                                        <span class="font-label-md text-label-md text-on-surface font-semibold" id="segTransmission">$158,400</span>
+                                    <div class="flex items-center gap-space-sm">
+                                        <span class="badge badge-completed">18%</span>
+                                        <span class="type-label text-on-surface" id="segDiagnostic">$0</span>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between p-space-sm rounded-default bg-surface-container-lowest border border-outline-variant">
+                                    <div class="flex items-center gap-space-xs">
+                                        <span class="w-3 h-3 rounded-full bg-primary" aria-hidden="true"></span>
+                                        <span class="type-label text-on-surface">Transmission &amp; Engine</span>
+                                    </div>
+                                    <div class="flex items-center gap-space-sm">
+                                        <span class="badge bg-surface-container-high text-on-surface-variant">12%</span>
+                                        <span class="type-label text-on-surface" id="segTransmission">$0</span>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Donut SVG Visualization -->
+                        <!-- Donut SVG Visualization using design.md color tokens -->
                         <div class="relative w-56 h-56 flex items-center justify-center shrink-0">
-                            <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                                <circle cx="50" cy="50" fill="transparent" r="38" stroke="#e0e2ec" stroke-width="12"></circle>
-                                <circle class="transition-all duration-500" cx="50" cy="50" fill="transparent" r="38" stroke="#0050d7" stroke-dasharray="88 151" stroke-dashoffset="0" stroke-linecap="round" stroke-width="12"></circle>
-                                <circle class="transition-all duration-500" cx="50" cy="50" fill="transparent" r="38" stroke="#2b69fa" stroke-dasharray="74 165" stroke-dashoffset="-92" stroke-linecap="round" stroke-width="12"></circle>
-                                <circle class="transition-all duration-500" cx="50" cy="50" fill="transparent" r="38" stroke="#006c10" stroke-dasharray="40 199" stroke-dashoffset="-172" stroke-linecap="round" stroke-width="12"></circle>
-                                <circle class="transition-all duration-500" cx="50" cy="50" fill="transparent" r="38" stroke="#5a5c5c" stroke-dasharray="25 214" stroke-dashoffset="-218" stroke-linecap="round" stroke-width="12"></circle>
+                            <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+                                <circle cx="50" cy="50" fill="transparent" r="38" class="text-surface-container-highest" stroke="currentColor" stroke-width="12"></circle>
+                                <circle cx="50" cy="50" fill="transparent" r="38" class="text-secondary" stroke="currentColor" stroke-dasharray="88 151" stroke-dashoffset="0" stroke-linecap="round" stroke-width="12"></circle>
+                                <circle cx="50" cy="50" fill="transparent" r="38" class="text-secondary-fixed-dim" stroke="currentColor" stroke-dasharray="74 165" stroke-dashoffset="-92" stroke-linecap="round" stroke-width="12"></circle>
+                                <circle cx="50" cy="50" fill="transparent" r="38" class="text-tertiary" stroke="currentColor" stroke-dasharray="40 199" stroke-dashoffset="-172" stroke-linecap="round" stroke-width="12"></circle>
+                                <circle cx="50" cy="50" fill="transparent" r="38" class="text-primary" stroke="currentColor" stroke-dasharray="25 214" stroke-dashoffset="-218" stroke-linecap="round" stroke-width="12"></circle>
                             </svg>
                             <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                                <span id="donutCenterRevenue" class="font-headline-sm text-headline-sm font-bold text-on-surface tracking-tight">$1.32M</span>
-                                <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Total</span>
+                                <span id="donutCenterRevenue" class="type-title text-on-surface">$0.00</span>
+                                <span class="type-caption text-on-surface-variant uppercase tracking-wider">Total</span>
                             </div>
                         </div>
-                    </div>
+                    </section>
                 </div>
 
-                <!-- RIGHT COLUMN: Operational & Secondary Cards (Col Span 4 of 12) -->
-                <div class="xl:col-span-4 flex flex-col gap-6">
-                    <!-- Card C: Recent Key Invoices -->
-                    <div class="relative overflow-hidden rounded-xl bg-surface-container-low/80 backdrop-blur-2xl p-5 shadow-[0_8px_32px_0_rgba(0,0,0,0.15)] border border-outline-variant/30 flex flex-col gap-4">
+                <!-- RIGHT COLUMN: Operational & Secondary Cards -->
+                <div class="desktop:col-span-4 flex flex-col gap-space-lg">
+                    <!-- Recent Key Invoices -->
+                    <section class="glass-panel p-space-md tablet:p-space-lg flex flex-col gap-space-md">
                         <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <span class="material-symbols-outlined text-secondary text-[20px]">receipt_long</span>
-                                <h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Recent Invoices</h3>
+                            <div class="flex items-center gap-space-xs">
+                                <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">receipt_long</span>
+                                <h2 class="type-title text-on-surface">Recent Invoices</h2>
                             </div>
-                            <a href="services.html" class="font-label-sm text-label-sm text-secondary hover:underline transition-colors font-semibold">View All</a>
+                            <a href="services.html" class="type-caption text-secondary hover:underline font-medium">View All</a>
                         </div>
 
-                        <!-- Featured Primary Invoice Container -->
-                        <div id="featuredInvoiceCard" class="rounded-xl bg-surface-container/70 p-4 shadow-sm flex flex-col gap-3 border border-outline-variant/20">
+                        <div id="featuredInvoiceCard" class="rounded-md bg-surface-container-lowest p-space-md flex flex-col gap-space-sm border border-outline-variant">
                             <div class="flex items-start justify-between">
-                                <div class="flex items-center gap-2.5">
-                                    <div class="w-9 h-9 rounded-full bg-secondary/15 flex items-center justify-center text-secondary font-semibold font-label-md text-label-md">
-                                        JD
+                                <div class="flex items-center gap-space-sm">
+                                    <div class="w-9 h-9 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container type-label">
+                                        --
                                     </div>
                                     <div class="flex flex-col">
-                                        <span id="invCustomerName" class="font-label-md text-label-md text-on-surface font-semibold">Elena Rostova</span>
-                                        <span id="invMeta" class="font-label-sm text-label-sm text-on-surface-variant">04/21/2026 • #108</span>
+                                        <span id="invCustomerName" class="type-label text-on-surface">Loading...</span>
+                                        <span id="invMeta" class="type-caption text-on-surface-variant">--</span>
                                     </div>
                                 </div>
-                                <span id="invStatusBadge" class="inline-flex items-center px-2 py-0.5 rounded-full bg-tertiary/15 text-tertiary font-label-sm text-label-sm font-semibold">
-                                    Completed
-                                </span>
+                                <span id="invStatusBadge" class="badge badge-completed">Completed</span>
                             </div>
-                            <div class="p-2.5 rounded-lg bg-surface-container-lowest/60 flex flex-col gap-1 border border-outline-variant/20">
-                                <div class="flex items-center justify-between text-[11px] text-on-surface-variant">
+                            <div class="p-space-sm rounded-default bg-surface-container-low flex flex-col gap-space-xs border border-outline-variant">
+                                <div class="flex items-center justify-between type-caption text-on-surface-variant">
                                     <span>Vehicle:</span>
-                                    <span id="invCarModel" class="text-on-surface font-medium">Honda Accord</span>
+                                    <span id="invCarModel" class="text-on-surface font-medium">--</span>
                                 </div>
-                                <div id="invDesc" class="text-[12px] text-on-surface font-medium truncate">
-                                    Full Synthetic Oil, Front Brake Pads &amp; Rotors
-                                </div>
+                                <div id="invDesc" class="type-caption text-on-surface truncate">Service invoice summary</div>
                             </div>
-                            <div class="flex items-center justify-between pt-1">
+                            <div class="flex items-center justify-between pt-space-xs">
                                 <div class="flex flex-col">
-                                    <span class="font-label-sm text-label-sm text-on-surface-variant">Total Amount</span>
-                                    <span id="invTotalCost" class="font-headline-sm text-headline-sm font-bold text-on-surface">$183.95</span>
+                                    <span class="type-caption text-on-surface-variant">Total Amount</span>
+                                    <span id="invTotalCost" class="type-title text-on-surface">$0.00</span>
                                 </div>
-                                <button id="invDownloadBtn" data-click="action13" class="btn-sm flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-secondary hover:brightness-110 text-on-secondary font-label-sm text-label-sm transition-all shadow-[0_2px_12px_rgba(0,80,215,0.35)] font-semibold cursor-pointer" type="button">
-                                    <span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+                                <button id="invDownloadBtn" data-click="action13" class="btn btn-sm" type="button">
+                                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">picture_as_pdf</span>
                                     <span>Download PDF</span>
                                 </button>
                             </div>
                         </div>
 
-                        <!-- Secondary Invoice Previews -->
-                        <div id="secondaryInvoicesList" class="flex flex-col gap-2 pt-1">
-                            <div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container/40 hover:bg-surface-container/70 transition-colors">
-                                <div class="flex items-center gap-2.5 min-w-0">
-                                    <div class="w-7 h-7 rounded-full bg-secondary/15 flex items-center justify-center text-secondary font-label-sm text-label-sm font-semibold">
-                                        DM
-                                    </div>
-                                    <div class="flex flex-col min-w-0">
-                                        <span class="font-label-sm text-label-sm text-on-surface font-semibold truncate">David Miller • #107</span>
-                                        <span class="text-[11px] text-on-surface-variant truncate">Full Transmission Flush</span>
-                                    </div>
-                                </div>
-                                <div class="flex items-center gap-2 shrink-0">
-                                    <span class="font-label-md text-label-md text-on-surface font-bold">$412.50</span>
-                                </div>
-                            </div>
+                        <div id="secondaryInvoicesList" class="flex flex-col gap-space-xs">
+                            <div class="list-state type-caption">Loading recent invoices...</div>
                         </div>
-                    </div>
+                    </section>
 
-                    <!-- Card D: Top Inventory Parts Used -->
-                    <div class="relative overflow-hidden rounded-xl bg-surface-container-low/80 backdrop-blur-2xl p-5 shadow-[0_8px_32px_0_rgba(0,0,0,0.15)] border border-outline-variant/30 flex flex-col gap-4">
+                    <!-- Top Inventory Parts Used -->
+                    <section class="glass-panel p-space-md tablet:p-space-lg flex flex-col gap-space-md">
                         <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <span class="material-symbols-outlined text-secondary text-[20px]">inventory</span>
-                                <h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Top Inventory Parts</h3>
+                            <div class="flex items-center gap-space-xs">
+                                <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">inventory</span>
+                                <h2 class="type-title text-on-surface">Top Inventory Parts</h2>
                             </div>
-                            <span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Turnover Rank</span>
+                            <span class="type-caption text-on-surface-variant">Turnover Rank</span>
                         </div>
 
-                        <!-- Ranking Progress Items -->
-                        <div class="flex flex-col gap-3.5">
-                            <!-- Part 1 -->
-                            <div class="flex flex-col gap-1.5">
+                        <div class="flex flex-col gap-space-md">
+                            <div class="flex flex-col gap-space-xs">
                                 <div class="flex items-center justify-between">
-                                    <div class="flex items-center gap-2 min-w-0">
-                                        <span class="font-label-sm text-label-sm text-secondary font-bold">01</span>
-                                        <span class="font-label-md text-label-md text-on-surface font-medium truncate">Full Synthetic Oil 5W-30</span>
+                                    <div class="flex items-center gap-space-xs min-w-0">
+                                        <span class="type-caption text-secondary font-semibold">01</span>
+                                        <span class="type-label text-on-surface truncate">Full Synthetic Oil 5W-30</span>
                                     </div>
-                                    <span class="font-label-sm text-label-sm text-on-surface font-semibold shrink-0">$18,540</span>
+                                    <span class="type-caption text-on-surface font-semibold shrink-0">$18,540</span>
                                 </div>
-                                <div class="w-full h-2 rounded-full bg-surface-container-highest/60 overflow-hidden relative">
-                                    <div class="extracted-style-12 h-full rounded-full bg-gradient-to-r from-secondary-container to-secondary shadow-[0_0_8px_rgba(0,80,215,0.4)]"></div>
+                                <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+                                    <div class="extracted-style-12 h-full rounded-full bg-secondary"></div>
                                 </div>
-                                <div class="flex items-center justify-between text-[11px] text-on-surface-variant">
+                                <div class="flex items-center justify-between type-caption text-on-surface-variant">
                                     <span>412 units utilized</span>
-                                    <span class="text-tertiary font-semibold">92% turnover</span>
+                                    <span class="text-tertiary font-medium">92% turnover</span>
                                 </div>
                             </div>
 
-                            <!-- Part 2 -->
-                            <div class="flex flex-col gap-1.5">
+                            <div class="flex flex-col gap-space-xs">
                                 <div class="flex items-center justify-between">
-                                    <div class="flex items-center gap-2 min-w-0">
-                                        <span class="font-label-sm text-label-sm text-secondary font-bold">02</span>
-                                        <span class="font-label-md text-label-md text-on-surface font-medium truncate">Ceramic Brake Pads (F/R)</span>
+                                    <div class="flex items-center gap-space-xs min-w-0">
+                                        <span class="type-caption text-secondary font-semibold">02</span>
+                                        <span class="type-label text-on-surface truncate">Ceramic Brake Pads (F/R)</span>
                                     </div>
-                                    <span class="font-label-sm text-label-sm text-on-surface font-semibold shrink-0">$24,140</span>
+                                    <span class="type-caption text-on-surface font-semibold shrink-0">$24,140</span>
                                 </div>
-                                <div class="w-full h-2 rounded-full bg-surface-container-highest/60 overflow-hidden relative">
-                                    <div class="extracted-style-13 h-full rounded-full bg-gradient-to-r from-secondary-container to-secondary shadow-[0_0_8px_rgba(0,80,215,0.4)]"></div>
+                                <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+                                    <div class="extracted-style-13 h-full rounded-full bg-secondary"></div>
                                 </div>
-                                <div class="flex items-center justify-between text-[11px] text-on-surface-variant">
+                                <div class="flex items-center justify-between type-caption text-on-surface-variant">
                                     <span>284 sets installed</span>
-                                    <span class="text-tertiary font-semibold">78% turnover</span>
+                                    <span class="text-tertiary font-medium">78% turnover</span>
                                 </div>
                             </div>
 
-                            <!-- Part 3 -->
-                            <div class="flex flex-col gap-1.5">
+                            <div class="flex flex-col gap-space-xs">
                                 <div class="flex items-center justify-between">
-                                    <div class="flex items-center gap-2 min-w-0">
-                                        <span class="font-label-sm text-label-sm text-secondary font-bold">03</span>
-                                        <span class="font-label-md text-label-md text-on-surface font-medium truncate">OEM Oil &amp; Fuel Filters</span>
+                                    <div class="flex items-center gap-space-xs min-w-0">
+                                        <span class="type-caption text-secondary font-semibold">03</span>
+                                        <span class="type-label text-on-surface truncate">OEM Oil &amp; Fuel Filters</span>
                                     </div>
-                                    <span class="font-label-sm text-label-sm text-on-surface font-semibold shrink-0">$6,860</span>
+                                    <span class="type-caption text-on-surface font-semibold shrink-0">$6,860</span>
                                 </div>
-                                <div class="w-full h-2 rounded-full bg-surface-container-highest/60 overflow-hidden relative">
-                                    <div class="extracted-style-14 h-full rounded-full bg-gradient-to-r from-secondary-container to-secondary shadow-[0_0_8px_rgba(0,80,215,0.4)]"></div>
+                                <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+                                    <div class="extracted-style-14 h-full rounded-full bg-secondary"></div>
                                 </div>
-                                <div class="flex items-center justify-between text-[11px] text-on-surface-variant">
+                                <div class="flex items-center justify-between type-caption text-on-surface-variant">
                                     <span>196 units consumed</span>
-                                    <span class="text-secondary font-semibold">64% turnover</span>
+                                    <span class="text-secondary font-medium">64% turnover</span>
                                 </div>
                             </div>
 
-                            <!-- Part 4 -->
-                            <div class="flex flex-col gap-1.5">
+                            <div class="flex flex-col gap-space-xs">
                                 <div class="flex items-center justify-between">
-                                    <div class="flex items-center gap-2 min-w-0">
-                                        <span class="font-label-sm text-label-sm text-secondary font-bold">04</span>
-                                        <span class="font-label-md text-label-md text-on-surface font-medium truncate">Rotors &amp; Caliper Kits</span>
+                                    <div class="flex items-center gap-space-xs min-w-0">
+                                        <span class="type-caption text-secondary font-semibold">04</span>
+                                        <span class="type-label text-on-surface truncate">Rotors &amp; Caliper Kits</span>
                                     </div>
-                                    <span class="font-label-sm text-label-sm text-on-surface font-semibold shrink-0">$15,180</span>
+                                    <span class="type-caption text-on-surface font-semibold shrink-0">$15,180</span>
                                 </div>
-                                <div class="w-full h-2 rounded-full bg-surface-container-highest/60 overflow-hidden relative">
-                                    <div class="extracted-style-3 h-full rounded-full bg-gradient-to-r from-secondary-container to-secondary shadow-[0_0_8px_rgba(0,80,215,0.4)]"></div>
+                                <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+                                    <div class="extracted-style-3 h-full rounded-full bg-secondary"></div>
                                 </div>
-                                <div class="flex items-center justify-between text-[11px] text-on-surface-variant">
+                                <div class="flex items-center justify-between type-caption text-on-surface-variant">
                                     <span>138 units installed</span>
-                                    <span class="text-secondary font-semibold">45% turnover</span>
+                                    <span class="text-secondary font-medium">45% turnover</span>
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </section>
                 </div>
             </div>
 
             <!-- Diagnostic Workflow Status Footer Ribbon -->
-            <div class="rounded-xl bg-surface-container-low/60 backdrop-blur-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-[0_4px_24px_rgba(0,0,0,0.1)] border border-outline-variant/30">
-                <div class="flex items-center gap-3">
-                    <div class="w-3 h-3 rounded-full bg-tertiary animate-pulse shadow-[0_0_10px_#008817]"></div>
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:gap-2">
-                        <span class="font-label-md text-label-md text-on-surface font-semibold">Diagnostic Interface v4.2 Connected</span>
-                        <span class="text-outline hidden sm:inline">•</span>
-                        <span class="font-body-sm text-body-sm text-on-surface-variant">Shop Bays 1-8 streaming live telemetry</span>
+            <section class="glass-card flex flex-col tablet:flex-row items-center justify-between gap-space-md">
+                <div class="flex items-center gap-space-sm">
+                    <span class="w-3 h-3 rounded-full bg-tertiary shrink-0" aria-hidden="true"></span>
+                    <div class="flex flex-col tablet:flex-row tablet:items-center tablet:gap-space-sm">
+                        <span class="type-label text-on-surface">Diagnostic Interface Connected</span>
+                        <span class="text-outline hidden tablet:inline">•</span>
+                        <span class="type-caption text-on-surface-variant">Shop Bays 1-8 streaming live telemetry</span>
                     </div>
                 </div>
-                <div class="flex items-center gap-4 text-on-surface-variant font-label-sm text-label-sm">
-                    <span class="flex items-center gap-1.5">
-                        <span class="material-symbols-outlined text-[16px] text-secondary">update</span>
+                <div class="flex items-center gap-space-md text-on-surface-variant type-caption">
+                    <span class="flex items-center gap-space-xs">
+                        <span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">update</span>
                         <span id="lastUpdatedTime">Updated moments ago</span>
                     </span>
-                    <button data-click="action5" class="text-secondary hover:underline transition-colors font-semibold cursor-pointer" type="button" data-ui-action="secondary">
+                    <button data-click="action5" class="btn btn-secondary btn-sm" type="button" data-ui-action="secondary">
                         Refresh Stream
                     </button>
                 </div>
-            </div>
+            </section>
 
         </div>
     </main>
 </div>
 
-<script src="js/common.js?v=ui-shell-2"></script>
-<script src="js/layout.js?v=ui-shell-2"></script>
-<script src="js/toast.js?v=ui-shell-2"></script>
-<script src="js/modal.js?v=ui-shell-2"></script>
-<script src="js/api.js?v=ui-shell-2"></script>
-<script src="js/idle.js?v=ui-shell-2"></script>
+<script src="js/common.js?v=ui-shell-3"></script>
+<script src="js/layout.js?v=ui-shell-3"></script>
+<script src="js/toast.js?v=ui-shell-3"></script>
+<script src="js/modal.js?v=ui-shell-3"></script>
+<script src="js/api.js?v=ui-shell-3"></script>
+<script src="js/idle.js?v=ui-shell-3"></script>
 
 <div id="bottomNavSlot"></div>
-<script src="js/analytics.js?v=ui-shell-2"></script>
+<script src="js/analytics.js?v=ui-shell-3"></script>
 </body>
 </html>

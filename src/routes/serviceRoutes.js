@@ -19,7 +19,7 @@ router.get('/:id/invoice', verifyToken, requireRole(['admin', 'staff']), validat
 // Work order creation restricted to admin and staff
 router.post('/', verifyToken, requireRole(['admin', 'staff']), validateCreateServiceJob, serviceController.createService);
 
-// Part assignment accessible to admin, staff, and mechanic
+// Part assignment restricted to admin and staff
 router.post('/:id/parts', verifyToken, requireRole(['admin', 'staff']), validateIdParam('id'), validateAddPartToJob, serviceController.addPartToServiceJob);
 router.delete('/:id/parts/:jobPartId', verifyToken, requireRole(['admin', 'staff']), validateIdParam('id'), validateIdParam('jobPartId'), serviceController.removePartFromServiceJob);
 

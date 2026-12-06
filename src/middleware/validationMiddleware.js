@@ -183,8 +183,8 @@ const validateCreateServiceJob = [
         .isFloat({ min: 0 }).withMessage('Total cost must be a non-negative number'),
     body('status')
         .optional()
-        .isIn(['Pending', 'In Progress', 'Completed'])
-        .withMessage('Status must be one of: Pending, In Progress, Completed'),
+        .isIn(['Pending', 'In Progress', 'Completed', 'Cancelled'])
+        .withMessage('Status must be one of: Pending, In Progress, Completed, Cancelled'),
     validateRequest
 ];
 
@@ -207,8 +207,8 @@ const validateUpdateServiceJob = [
         .isFloat({ min: 0 }).withMessage('Total cost must be a non-negative number'),
     body('status')
         .optional()
-        .isIn(['Pending', 'In Progress', 'Completed'])
-        .withMessage('Status must be one of: Pending, In Progress, Completed'),
+        .isIn(['Pending', 'In Progress', 'Completed', 'Cancelled'])
+        .withMessage('Status must be one of: Pending, In Progress, Completed, Cancelled'),
     validateRequest
 ];
 
@@ -328,7 +328,7 @@ const validateList = [
     query('page').optional().isInt({ min: 1, max: 1000000 }),
     query('limit').optional().isInt({ min: 1, max: 100 }),
     query('search').optional().isString().isLength({ max: 200 }),
-    query('status').optional().isIn(['', 'Pending', 'In Progress', 'Completed']),
+    query('status').optional().isIn(['', 'Pending', 'In Progress', 'Completed', 'Cancelled']),
     query('lowStock').optional().isIn(['true', 'false']),
     query('timeframe').optional().isIn(['all', 'today', 'week', 'month', 'year']),
     query('sort').not().exists().withMessage('Custom sorting is not supported'),

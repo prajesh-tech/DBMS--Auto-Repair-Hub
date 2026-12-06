@@ -82,7 +82,7 @@ CREATE TABLE ServiceJob (
     job_date DATE NOT NULL,
     description TEXT,
     total_cost DECIMAL(10,2) DEFAULT 0.00,
-    status ENUM('Pending', 'In Progress', 'Completed') DEFAULT 'Pending',
+    status ENUM('Pending', 'In Progress', 'Completed', 'Cancelled') DEFAULT 'Pending',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (car_id) REFERENCES Car(car_id) ON DELETE CASCADE,
     FOREIGN KEY (employee_id) REFERENCES Employee(employee_id) ON DELETE SET NULL
@@ -180,7 +180,8 @@ INSERT INTO ServiceJob (car_id, employee_id, job_date, description, total_cost, 
 (9, 3, '2026-07-28', 'Spark Plug Replacement & Fuel System Cleaning', 185.00, 'Completed'),
 (10, 4, '2026-07-29', 'Engine Diagnostics - Check Engine Light Inspection', 120.00, 'In Progress'),
 (1, 5, '2026-07-30', 'A/C Recharge and Cabin Air Filter', 160.00, 'In Progress'),
-(2, 1, '2026-07-30', 'Rear Brake Pad Service & Caliper Lubrication', 220.00, 'Pending');
+(2, 1, '2026-07-30', 'Rear Brake Pad Service & Caliper Lubrication', 220.00, 'Pending'),
+(3, 2, '2026-07-31', 'Customer Postponed Transmission Inspection', 0.00, 'Cancelled');
 
 -- Link sample parts to completed jobs
 INSERT INTO ServiceJobPart (job_id, part_id, quantity_used, unit_price) VALUES

@@ -40,4 +40,6 @@ Mechanics require a link and may only list/read assigned service jobs and update
 
 `GET /api/services/technicians` is admin/staff-only and returns active `employee_id`, `name`, and `role` choices without salary fields. `GET /api/health` requires an authenticated admin/staff user.
 Business APIs return 403 with `code: PASSWORD_CHANGE_REQUIRED` until required password changes complete. Profile, password change, refresh, and logout remain available.
-List query validation rejects invalid pagination, filter statuses, timeframe values, and custom sort parameters. Service statuses match the database: Pending, In Progress, Completed.
+List query validation rejects invalid pagination, filter statuses, timeframe values, and custom sort parameters. Service statuses match the database: Pending, In Progress, Completed, Cancelled.
+
+Completed service jobs (`status = 'Completed'`) lock part assignments (`POST /api/services/:id/parts`, `DELETE /api/services/:id/parts/:jobPartId`), deletion (`DELETE /api/services/:id`), and edits to `total_cost`, `car_id`, or `job_date` (`409 Conflict`). Only `admin` may transition a job's `status` away from `Completed` (audited server-side; `staff` receives `403`).

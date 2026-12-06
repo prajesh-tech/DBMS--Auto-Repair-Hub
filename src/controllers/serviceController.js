@@ -1,5 +1,6 @@
 const db = require('../config/database');
 const PDFDocument = require('pdfkit');
+const { escapeLike } = require('../utils/sqlUtils');
 
 const parseId = (id) => {
     const parsed = parseInt(id, 10);
@@ -35,7 +36,7 @@ const getServices = async (req, res, next) => {
 
         if (search) {
             conditions.push('(Customer.name LIKE ? OR Car.model LIKE ? OR Car.manufacturer LIKE ? OR ServiceJob.description LIKE ?)');
-            const term = `%${search}%`;
+            const term = `%${escapeLike(search)}%`;
             queryParams.push(term, term, term, term);
         }
 
@@ -213,12 +214,17 @@ const addPartToServiceJob = async (req, res, next) => {
 
         await conn.beginTransaction();
 
-        // Check if service job exists
-        const [jobs] = await conn.query('SELECT job_id FROM ServiceJob WHERE job_id = ? FOR UPDATE', [jobId]);
+        // Check if service job exists and is not Completed
+        const [jobs] = await conn.query('SELECT job_id, status FROM ServiceJob WHERE job_id = ? FOR UPDATE', [jobId]);
         if (!jobs || jobs.length === 0) {
             await conn.rollback();
             conn.release();
             return res.status(404).json({ success: false, message: 'Service job not found' });
+        }
+        if (jobs[0].status === 'Completed') {
+            await conn.rollback();
+            conn.release();
+            return res.status(409).json({ success: false, message: 'Cannot add parts to a completed service job' });
         }
 
         // Check if part exists & lock row FOR UPDATE
@@ -294,6 +300,18 @@ const removePartFromServiceJob = async (req, res, next) => {
 
         await conn.beginTransaction();
 
+        const [jobs] = await conn.query('SELECT job_id, status FROM ServiceJob WHERE job_id = ? FOR UPDATE', [jobId]);
+        if (!jobs || jobs.length === 0) {
+            await conn.rollback();
+            conn.release();
+            return res.status(404).json({ success: false, message: 'Service job not found' });
+        }
+        if (jobs[0].status === 'Completed') {
+            await conn.rollback();
+            conn.release();
+            return res.status(409).json({ success: false, message: 'Cannot remove parts from a completed service job' });
+        }
+
         const [jobParts] = await conn.query(
             'SELECT * FROM ServiceJobPart WHERE job_part_id = ? AND job_id = ? FOR UPDATE',
             [jobPartId, jobId]
@@ -362,11 +380,16 @@ const updateService = async (req, res, next) => {
             }
         }
 
+        const ALLOWED_STATUSES = ['Pending', 'In Progress', 'Completed', 'Cancelled'];
+        if (status !== undefined && !ALLOWED_STATUSES.includes(status)) {
+            return res.status(400).json({ success: false, message: 'Invalid status provided' });
+        }
+
         const cleanCarId = car_id !== undefined ? parseId(car_id) : null;
         const cleanEmpId = employee_id !== undefined ? (employee_id ? parseId(employee_id) : null) : null;
         const cleanDesc = description !== undefined && typeof description === 'string' ? description.trim() : null;
         const cleanCost = total_cost !== undefined ? parseFloat(total_cost) : null;
-        const cleanStatus = status !== undefined && ['Pending', 'In Progress', 'Completed', 'Cancelled'].includes(status) ? status : null;
+        const cleanStatus = status !== undefined ? status : null;
         let cleanDate = null;
 
         if (job_date !== undefined) {
@@ -379,6 +402,31 @@ const updateService = async (req, res, next) => {
 
         if (cleanCost !== null && (isNaN(cleanCost) || cleanCost < 0)) {
             return res.status(400).json({ success: false, message: 'Total cost cannot be negative' });
+        }
+
+        // Lock financial/scheduling fields once a job is Completed; reopening is admin-only and audited
+        if (!isMechanic && (total_cost !== undefined || car_id !== undefined || job_date !== undefined || status !== undefined)) {
+            const [existing] = await db.query('SELECT status FROM ServiceJob WHERE job_id = ?', [jobId]);
+            if (!existing || existing.length === 0) {
+                return res.status(404).json({ success: false, message: 'Service job not found' });
+            }
+            if (existing[0].status === 'Completed') {
+                if (total_cost !== undefined || car_id !== undefined || job_date !== undefined) {
+                    return res.status(409).json({
+                        success: false,
+                        message: 'Cannot modify total_cost, car_id, or job_date on a completed service job'
+                    });
+                }
+                if (status !== undefined && status !== 'Completed') {
+                    if (!req.user || req.user.role !== 'admin') {
+                        return res.status(403).json({
+                            success: false,
+                            message: 'Forbidden: Only administrators can reopen a completed service job'
+                        });
+                    }
+                    console.warn(`[AUDIT] Completed service job #${jobId} reopened to '${status}' by admin user #${req.user.id} (${req.user.username})`);
+                }
+            }
         }
 
         const [result] = isMechanic
@@ -421,6 +469,18 @@ const deleteService = async (req, res, next) => {
         }
 
         await conn.beginTransaction();
+
+        const [jobs] = await conn.query('SELECT status FROM ServiceJob WHERE job_id = ? FOR UPDATE', [jobId]);
+        if (!jobs || jobs.length === 0) {
+            await conn.rollback();
+            conn.release();
+            return res.status(404).json({ success: false, message: 'Service job not found' });
+        }
+        if (jobs[0].status === 'Completed') {
+            await conn.rollback();
+            conn.release();
+            return res.status(409).json({ success: false, message: 'Cannot delete a completed service job' });
+        }
 
         // Find all assigned parts for this job to restore inventory
         const [assignedParts] = await conn.query(

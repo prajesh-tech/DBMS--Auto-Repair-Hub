@@ -1,4 +1,5 @@
 const db = require('../config/database');
+const { escapeLike } = require('../utils/sqlUtils');
 
 const parseId = (id) => {
     const parsed = parseInt(id, 10);
@@ -20,7 +21,7 @@ const getParts = async (req, res, next) => {
 
         if (search) {
             conditions.push('(part_name LIKE ? OR part_number LIKE ?)');
-            const term = `%${search}%`;
+            const term = `%${escapeLike(search)}%`;
             queryParams.push(term, term);
         }
 

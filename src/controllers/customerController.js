@@ -1,4 +1,5 @@
 const db = require('../config/database');
+const { escapeLike } = require('../utils/sqlUtils');
 
 const parseId = (id) => {
     const parsed = parseInt(id, 10);
@@ -19,7 +20,7 @@ const getCustomers = async (req, res, next) => {
         if (search) {
             query += ' AND (name LIKE ? OR phone LIKE ? OR email LIKE ?)';
             countQuery += ' AND (name LIKE ? OR phone LIKE ? OR email LIKE ?)';
-            const term = `%${search}%`;
+            const term = `%${escapeLike(search)}%`;
             queryParams = [term, term, term];
         }
 

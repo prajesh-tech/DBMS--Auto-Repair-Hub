@@ -16,6 +16,7 @@ async function migrate() {
     await db.query('ALTER TABLE User ADD COLUMN employee_id INT NULL UNIQUE, ADD CONSTRAINT fk_user_employee FOREIGN KEY (employee_id) REFERENCES Employee(employee_id) ON DELETE SET NULL');
   }
   await db.query(fs.readFileSync(path.join(__dirname, 'migrations/001-auth.sql'), 'utf8'));
+  await db.query(fs.readFileSync(path.join(__dirname, 'migrations/002-service-status-cancelled.sql'), 'utf8'));
 }
 
 migrate().catch(err => {

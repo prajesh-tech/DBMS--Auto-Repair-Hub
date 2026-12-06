@@ -14,7 +14,7 @@ The database uses InnoDB engine with full Foreign Key enforcement (`ON DELETE CA
                       1
                       │
                       N
-               [ServiceJob] (job_id PK, car_id FK, employee_id FK, status)
+               [ServiceJob] (job_id PK, car_id FK, employee_id FK, status ENUM Pending|In Progress|Completed|Cancelled)
                       ▲
                       │
                       N

@@ -34,24 +34,27 @@ const getDashboardStats = async (req, res, next) => {
         const laborRevenue = Math.max(0, parseFloat(totalRevenue) - parseFloat(partsRevenue));
         const avgInvoice = completedJobs > 0 ? (parseFloat(totalRevenue) / completedJobs).toFixed(2) : '0.00';
 
-        // Monthly / Daily Revenue Trends
+        // Monthly / Daily Revenue Trends (newest 30 days, ordered chronologically)
         const [revenueTrends] = await db.query(`
-            SELECT DATE_FORMAT(job_date, '%Y-%m-%d') as date, 
-                   COALESCE(SUM(total_cost), 0) as revenue,
-                   COUNT(*) as job_count
-            FROM ServiceJob
-            WHERE status = 'Completed' ${dateCondition}
-            GROUP BY DATE_FORMAT(job_date, '%Y-%m-%d')
+            SELECT date, revenue, job_count FROM (
+                SELECT DATE_FORMAT(job_date, '%Y-%m-%d') as date, 
+                       COALESCE(SUM(total_cost), 0) as revenue,
+                       COUNT(*) as job_count
+                FROM ServiceJob
+                WHERE status = 'Completed' ${dateCondition}
+                GROUP BY DATE_FORMAT(job_date, '%Y-%m-%d')
+                ORDER BY date DESC
+                LIMIT 30
+            ) AS recent_trends
             ORDER BY date ASC
-            LIMIT 30
         `);
 
         const [recentServices] = await db.query(`
             SELECT ServiceJob.job_id, ServiceJob.job_date, ServiceJob.status, ServiceJob.total_cost,
                    Car.model, Customer.name as customer_name
             FROM ServiceJob
-            LEFT JOIN Car ON ServiceJob.car_id = Car.car_id
-            LEFT JOIN Customer ON Car.customer_id = Customer.customer_id
+            LEFT JOIN Car ON ServiceJob.car_id = Car.car_id AND Car.is_deleted = FALSE
+            LEFT JOIN Customer ON Car.customer_id = Customer.customer_id AND Customer.is_deleted = FALSE
             ORDER BY ServiceJob.job_id DESC
             LIMIT 5
         `);

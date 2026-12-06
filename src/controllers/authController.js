@@ -106,7 +106,8 @@ const login = async (req, res, next) => {
         }
 
         const trimmedUsername = username.trim();
-        const lock = isLocked(trimmedUsername);
+        const clientIp = req.ip || '';
+        const lock = isLocked(trimmedUsername, clientIp);
         if (lock.locked) {
             return res.status(429).json({
                 success: false,
@@ -116,7 +117,7 @@ const login = async (req, res, next) => {
 
         const [users] = await db.query('SELECT * FROM User WHERE username = ?', [trimmedUsername]);
         if (!users || users.length === 0) {
-            recordFailure(trimmedUsername);
+            recordFailure(trimmedUsername, clientIp);
             return res.status(401).json({
                 success: false,
                 message: 'Invalid username or password'
@@ -127,14 +128,14 @@ const login = async (req, res, next) => {
         const isMatch = await bcrypt.compare(password, user.password_hash);
 
         if (!isMatch) {
-            recordFailure(trimmedUsername);
+            recordFailure(trimmedUsername, clientIp);
             return res.status(401).json({
                 success: false,
                 message: 'Invalid username or password'
             });
         }
 
-        clearFailures(trimmedUsername);
+        clearFailures(trimmedUsername, clientIp);
         const userPayload = await issueTokenCookies(res, user);
 
         res.json({

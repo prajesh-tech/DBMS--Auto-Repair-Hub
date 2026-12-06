@@ -3,10 +3,12 @@ const cors = require('cors');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const rateLimit = require('express-rate-limit');
+const { ipKeyGenerator } = rateLimit;
+const jwt = require('jsonwebtoken');
 const path = require('path');
 require('dotenv').config();
 
-const { ALLOWED_ORIGINS, isProduction, TRUST_PROXY } = require('./config/env');
+const { ALLOWED_ORIGINS, isProduction, TRUST_PROXY, JWT_SECRET } = require('./config/env');
 const { errorHandler, notFound } = require('./middleware/errorMiddleware');
 const { ensureAndValidateCsrf } = require('./middleware/csrfMiddleware');
 
@@ -98,7 +100,19 @@ const registerRateLimiter = rateLimit({
 
 const apiRateLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 300,
+    max: 1000,
+    keyGenerator: (req) => {
+        const token = req.cookies && req.cookies.access_token;
+        if (token) {
+            try {
+                const decoded = jwt.verify(token, JWT_SECRET);
+                if (decoded && decoded.id) return `user:${decoded.id}`;
+            } catch (err) {
+                // Invalid/expired access cookie falls back to IP
+            }
+        }
+        return ipKeyGenerator(req.ip || '');
+    },
     message: { success: false, message: 'Too many requests. Please try again later.' },
     standardHeaders: true,
     legacyHeaders: false

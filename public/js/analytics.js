@@ -5,20 +5,15 @@
   document.body.classList.add('auth-ready');
 
 const actions = {
-  action1: function(event) { API.toggleTheme() },
-  action2: function(event) { logout() },
-  action3: function(event) { toggleMobileNav() },
-  action4: function(event) { event.stopPropagation() },
-  action5: function(event) { loadAnalytics() },
-  action6: function(event) { setTimeframe('today', this) },
-  action7: function(event) { setTimeframe('week', this) },
-  action8: function(event) { setTimeframe('month', this) },
-  action9: function(event) { setTimeframe('year', this) },
-  action10: function(event) { setTimeframe('all', this) },
-  action11: function(event) { loadAnalytics() },
-  action12: function(event) { window.print() },
-  action13: function(event) { downloadInvoice(Number(this.dataset.jobId || 1)) },
-  action14: function(event) { downloadInvoice(Number(this.dataset.arg0)) }
+  refreshAnalytics: function() { loadAnalytics(); },
+  timeframeToday: function() { setTimeframe('today', this); },
+  timeframeWeek: function() { setTimeframe('week', this); },
+  timeframeMonth: function() { setTimeframe('month', this); },
+  timeframeYear: function() { setTimeframe('year', this); },
+  timeframeAll: function() { setTimeframe('all', this); },
+  exportReport: function() { window.print(); },
+  downloadFeaturedInvoice: function() { downloadInvoice(Number(this.dataset.jobId || 1)); },
+  downloadInvoice: function() { downloadInvoice(Number(this.dataset.arg0)); }
 };
 document.addEventListener('click', event => {
   const element = event.target.closest('[data-click]');
@@ -111,7 +106,7 @@ async function loadAnalytics() {
                             </div>
                             <div class="flex items-center gap-space-xs shrink-0">
                                 <span class="type-label text-on-surface font-medium">$${parseFloat(r.total_cost).toFixed(2)}</span>
-                                <button aria-label="Download PDF" data-click="action14" data-arg0="${escapeHTML(r.job_id)}" class="icon-btn" title="Download PDF" type="button">
+                                <button aria-label="Download PDF" data-click="downloadInvoice" data-arg0="${escapeHTML(r.job_id)}" class="icon-btn" title="Download PDF" type="button">
                                     <span class="material-symbols-outlined text-[20px]" aria-hidden="true">picture_as_pdf</span>
                                 </button>
                             </div>

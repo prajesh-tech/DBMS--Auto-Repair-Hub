@@ -5,27 +5,22 @@
   document.body.classList.add('auth-ready');
 
 const actions = {
-  action1: function(event) { if(document.documentElement.classList.contains('dark')) API.toggleTheme() },
-  action2: function(event) { API.toggleTheme() },
-  action3: function(event) { logout() },
-  action4: function(event) { toggleMobileNav() },
-  action5: function(event) { debounceSearch() },
-  action6: function(event) { if(event.key==='Enter') loadServices(1) },
-  action7: function(event) { runDiagnosticScan() },
-  action8: function(event) { toggleAddServiceDrawer() },
-  action9: function(event) { event.stopPropagation() },
-  action10: function(event) { filterStatus('Pending', document.getElementById('btnFilterPending')) },
-  action11: function(event) { handleAddService(event) },
-  action12: function(event) { filterStatus('', this) },
-  action13: function(event) { filterStatus('Pending', this) },
-  action14: function(event) { filterStatus('In Progress', this) },
-  action15: function(event) { filterStatus('Completed', this) },
-  action16: function(event) { changePage(-1) },
-  action17: function(event) { changePage(1) },
-  action18: function(event) { Toast.info('Reassigning diagnostic bays...') },
-  action19: function(event) { downloadInvoice(Number(this.dataset.arg0)) },
-  action20: function(event) { openEditModal(Number(this.dataset.arg0)) },
-  action21: function(event) { confirmDelete(Number(this.dataset.arg0)) }
+  searchServices: function() { debounceSearch(); },
+  searchServicesOnEnter: function(event) { if (event.key === 'Enter') loadServices(1); },
+  runDiagnosticScan: function() { runDiagnosticScan(); },
+  toggleAddService: function() { toggleAddServiceDrawer(); },
+  viewPendingQueue: function() { filterStatus('Pending', document.getElementById('btnFilterPending')); },
+  submitService: function(event) { handleAddService(event); },
+  filterAll: function() { filterStatus('', this); },
+  filterPending: function() { filterStatus('Pending', this); },
+  filterInProgress: function() { filterStatus('In Progress', this); },
+  filterCompleted: function() { filterStatus('Completed', this); },
+  prevPage: function() { changePage(-1); },
+  nextPage: function() { changePage(1); },
+  reassignBays: function() { Toast.info('Reassigning diagnostic bays...'); },
+  downloadInvoice: function() { downloadInvoice(Number(this.dataset.arg0)); },
+  editService: function() { openEditModal(Number(this.dataset.arg0)); },
+  deleteService: function() { confirmDelete(Number(this.dataset.arg0)); }
 };
 document.addEventListener('click', event => {
   const element = event.target.closest('[data-click]');
@@ -209,13 +204,13 @@ async function loadServices(page = 1) {
                 <td>${statusPill}</td>
                 <td class="text-right">
                     <div class="inline-flex items-center gap-space-xs">
-                        <button type="button" aria-label="Download PDF Invoice" data-click="action19" data-arg0="${escapeHTML(s.job_id)}" class="btn btn-secondary btn-sm" title="Download PDF Invoice">
+                        <button type="button" aria-label="Download PDF Invoice" data-click="downloadInvoice" data-arg0="${escapeHTML(s.job_id)}" class="btn btn-secondary btn-sm" title="Download PDF Invoice">
                             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span> Invoice
                         </button>
-                        <button type="button" aria-label="Edit Job" data-click="action20" data-arg0="${escapeHTML(s.job_id)}" data-ui-action="edit" title="Edit Job">
+                        <button type="button" aria-label="Edit Job" data-click="editService" data-arg0="${escapeHTML(s.job_id)}" data-ui-action="edit" title="Edit Job">
                             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span> Edit
                         </button>
-                        <button type="button" aria-label="Delete Job" data-click="action21" data-arg0="${escapeHTML(s.job_id)}" data-ui-action="danger" title="Delete Job">
+                        <button type="button" aria-label="Delete Job" data-click="deleteService" data-arg0="${escapeHTML(s.job_id)}" data-ui-action="danger" title="Delete Job">
                             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span> Delete
                         </button>
                     </div>
@@ -227,8 +222,8 @@ async function loadServices(page = 1) {
             tbody.querySelectorAll('tr').forEach(row => {
                 row.children[1].hidden = true;
                 row.children[4].hidden = true;
-                row.querySelectorAll('[data-click="action21"]').forEach(button => { button.hidden = true; });
-                row.querySelectorAll('[data-click="action19"]').forEach(button => { button.hidden = true; });
+                row.querySelectorAll('[data-click="deleteService"]').forEach(button => { button.hidden = true; });
+                row.querySelectorAll('[data-click="downloadInvoice"]').forEach(button => { button.hidden = true; });
             });
         }
 

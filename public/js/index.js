@@ -5,21 +5,16 @@
   document.body.classList.add('auth-ready');
 
   const actions = {
-    action1: function() { API.toggleTheme(); },
-    action2: function() { logout(); },
-    action3: function() { toggleMobileNav(); },
-    action4: function(event) { handleDashboardSearch(event); },
-    action5: function() { window.location.href = 'services.html'; },
-    action6: function(event) { event.stopPropagation(); },
-    action7: function() { filterTimeframe('today', this); },
-    action8: function() { filterTimeframe('week', this); },
-    action9: function() { filterTimeframe('all', this); },
-    action10: function() { filterRecentTable('all', this); },
-    action11: function() { filterRecentTable('Pending', this); },
-    action12: function() { filterRecentTable('In Progress', this); },
-    action13: function() { filterRecentTable('Completed', this); },
-    action14: function() { runDiagnosticScan(); },
-    action15: function() { window.open('/api/services/' + Number(this.dataset.arg0) + '/invoice', '_blank'); }
+    searchDashboard: function(event) { handleDashboardSearch(event); },
+    filterTimeframeToday: function() { filterTimeframe('today', this); },
+    filterTimeframeWeek: function() { filterTimeframe('week', this); },
+    filterTimeframeAll: function() { filterTimeframe('all', this); },
+    filterRecentAll: function() { filterRecentTable('all', this); },
+    filterRecentPending: function() { filterRecentTable('Pending', this); },
+    filterRecentInProgress: function() { filterRecentTable('In Progress', this); },
+    filterRecentCompleted: function() { filterRecentTable('Completed', this); },
+    runDiagnosticScan: function() { runDiagnosticScan(); },
+    downloadInvoice: function() { window.open('/api/services/' + Number(this.dataset.arg0) + '/invoice', '_blank'); }
   };
 
   document.addEventListener('click', event => {
@@ -111,7 +106,7 @@
           </td>
           <td class="text-right">
             <div class="inline-flex items-center gap-space-xs">
-              <button type="button" aria-label="Download Invoice" data-click="action15" data-arg0="${escapeHTML(job.job_id)}" class="icon-btn" title="Download Invoice">
+              <button type="button" aria-label="Download Invoice" data-click="downloadInvoice" data-arg0="${escapeHTML(job.job_id)}" class="icon-btn" title="Download Invoice">
                 <span class="material-symbols-outlined text-[20px]" aria-hidden="true">picture_as_pdf</span>
               </button>
               <a href="services.html" aria-label="Manage Service" class="icon-btn" title="Manage Service">

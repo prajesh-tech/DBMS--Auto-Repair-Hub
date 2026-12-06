@@ -5,20 +5,15 @@
   document.body.classList.add('auth-ready');
 
 const actions = {
-  action1: function(event) { if(document.documentElement.classList.contains('dark')) API.toggleTheme() },
-  action2: function(event) { API.toggleTheme() },
-  action3: function(event) { logout() },
-  action4: function(event) { toggleMobileNav() },
-  action5: function(event) { debounceSearch() },
-  action6: function(event) { if(event.key==='Enter') loadEmployees(1) },
-  action7: function(event) { toggleAddEmployeeDrawer() },
-  action8: function(event) { event.stopPropagation() },
-  action9: function(event) { handleAddEmployee(event) },
-  action10: function(event) { loadEmployees(currentPage) },
-  action11: function(event) { changePage(-1) },
-  action12: function(event) { changePage(1) },
-  action13: function(event) { openEditModal(Number(this.dataset.arg0)) },
-  action14: function(event) { confirmDelete(Number(this.dataset.arg0)) }
+  searchEmployees: function() { debounceSearch(); },
+  searchEmployeesOnEnter: function(event) { if (event.key === 'Enter') loadEmployees(1); },
+  toggleAddEmployee: function() { toggleAddEmployeeDrawer(); },
+  submitEmployee: function(event) { handleAddEmployee(event); },
+  refreshEmployees: function() { loadEmployees(currentPage); },
+  prevPage: function() { changePage(-1); },
+  nextPage: function() { changePage(1); },
+  editEmployee: function() { openEditModal(Number(this.dataset.arg0)); },
+  deleteEmployee: function() { confirmDelete(Number(this.dataset.arg0)); }
 };
 document.addEventListener('click', event => {
   const element = event.target.closest('[data-click]');
@@ -137,10 +132,10 @@ async function loadEmployees(page = 1) {
                 </td>
                 <td class="text-right">
                     <div class="inline-flex items-center gap-space-xs">
-                        <button type="button" data-click="action13" data-arg0="${escapeHTML(e.employee_id)}" data-ui-action="edit">
+                        <button type="button" data-click="editEmployee" data-arg0="${escapeHTML(e.employee_id)}" data-ui-action="edit">
                             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span> Edit
                         </button>
-                        <button type="button" data-click="action14" data-arg0="${escapeHTML(e.employee_id)}" data-ui-action="danger">
+                        <button type="button" data-click="deleteEmployee" data-arg0="${escapeHTML(e.employee_id)}" data-ui-action="danger">
                             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span> Delete
                         </button>
                     </div>

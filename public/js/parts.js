@@ -5,27 +5,24 @@
   document.body.classList.add('auth-ready');
 
 const actions = {
-  action1: function(event) { API.toggleTheme() },
-  action2: function(event) { logout() },
-  action3: function(event) { toggleMobileNav() },
-  action4: function(event) { document.getElementById('table-search').value = this.value; debounceSearch(); },
-  action5: function(event) { document.getElementById('new-part-form').scrollIntoView({behavior: 'smooth'}) },
-  action6: function(event) { event.stopPropagation() },
-  action7: function(event) { document.getElementById('table-search').focus() },
-  action8: function(event) { toggleLowStockFilter() },
-  action9: function(event) { handleQuickAddPart(event) },
-  action10: function(event) { debounceSearch() },
-  action11: function(event) { loadParts(1) },
-  action12: function(event) { refreshInventory() },
-  action13: function(event) { changePage(-1) },
-  action14: function(event) { changePage(1) },
-  action15: function(event) { Toast.info('Displaying full supplier procurement history') },
-  action16: function(event) { closeStockModal() },
-  action17: function(event) { decrementStock() },
-  action18: function(event) { incrementStock() },
-  action19: function(event) { saveStockModal() },
-  action21: function(event) { openStockModalById(Number(this.dataset.arg0)) },
-  action22: function(event) { confirmDelete(Number(this.dataset.arg0)) }
+  syncHeaderSearch: function() { document.getElementById('table-search').value = this.value; debounceSearch(); },
+  scrollToAddPart: function() { document.getElementById('new-part-form').scrollIntoView({ behavior: 'smooth' }); },
+  stopPropagation: function(event) { event.stopPropagation(); },
+  focusPartSearch: function() { document.getElementById('table-search').focus(); },
+  toggleLowStock: function() { toggleLowStockFilter(); },
+  submitPart: function(event) { handleQuickAddPart(event); },
+  searchParts: function() { debounceSearch(); },
+  applyPartSearch: function() { loadParts(1); },
+  refreshParts: function() { refreshInventory(); },
+  prevPage: function() { changePage(-1); },
+  nextPage: function() { changePage(1); },
+  viewPurchaseOrders: function() { Toast.info('Displaying full supplier procurement history'); },
+  closeStockModal: function() { closeStockModal(); },
+  decrementStock: function() { decrementStock(); },
+  incrementStock: function() { incrementStock(); },
+  saveStockModal: function() { saveStockModal(); },
+  openStockModal: function() { openStockModalById(Number(this.dataset.arg0)); },
+  deletePart: function() { confirmDelete(Number(this.dataset.arg0)); }
 };
 document.addEventListener('click', event => {
   const element = event.target.closest('[data-click]');
@@ -130,11 +127,11 @@ async function loadParts(page = 1) {
                     </td>
                     <td class="text-right">
                         <div class="inline-flex items-center gap-space-xs">
-                            <button class="btn btn-secondary btn-sm" data-click="action21" data-arg0="${escapeHTML(p.part_id)}" type="button" data-ui-action="edit">
+                            <button class="btn btn-secondary btn-sm" data-click="openStockModal" data-arg0="${escapeHTML(p.part_id)}" type="button" data-ui-action="edit">
                                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
                                 <span>Edit Stock</span>
                             </button>
-                            <button aria-label="Delete SKU" class="icon-btn icon-btn-danger" data-click="action22" data-arg0="${escapeHTML(p.part_id)}" title="Delete SKU" type="button">
+                            <button aria-label="Delete SKU" class="icon-btn icon-btn-danger" data-click="deletePart" data-arg0="${escapeHTML(p.part_id)}" title="Delete SKU" type="button">
                                 <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
                             </button>
                         </div>

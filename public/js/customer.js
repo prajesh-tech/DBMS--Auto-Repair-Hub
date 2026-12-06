@@ -5,20 +5,15 @@
   document.body.classList.add('auth-ready');
 
 const actions = {
-  action1: function(event) { API.toggleTheme() },
-  action2: function(event) { logout() },
-  action3: function(event) { toggleMobileNav() },
-  action4: function(event) { document.getElementById('customer-search-input').value = this.value; debounceSearch(); },
-  action5: function(event) { toggleCollapse(); document.getElementById('input-name').focus(); },
-  action6: function(event) { event.stopPropagation() },
-  action7: function(event) { window.print() },
-  action8: function(event) { handleCustomerSubmit(event) },
-  action9: function(event) { debounceSearch() },
-  action10: function(event) { loadCustomers(1) },
-  action11: function(event) { changePage(-1) },
-  action12: function(event) { changePage(1) },
-  action14: function(event) { openEditModal(Number(this.dataset.arg0)) },
-  action15: function(event) { confirmDelete(Number(this.dataset.arg0)) }
+  syncHeaderSearch: function() { document.getElementById('customer-search-input').value = this.value; debounceSearch(); },
+  printCustomers: function() { window.print(); },
+  submitCustomer: function(event) { handleCustomerSubmit(event); },
+  searchCustomers: function() { debounceSearch(); },
+  refreshCustomers: function() { loadCustomers(1); },
+  prevPage: function() { changePage(-1); },
+  nextPage: function() { changePage(1); },
+  editCustomer: function() { openEditModal(Number(this.dataset.arg0)); },
+  deleteCustomer: function() { confirmDelete(Number(this.dataset.arg0)); }
 };
 document.addEventListener('click', event => {
   const element = event.target.closest('[data-click]');
@@ -126,13 +121,13 @@ async function loadCustomers(page = 1) {
                     </td>
                     <td class="text-right">
                         <div class="inline-flex items-center justify-end gap-space-xs">
-                            <button aria-label="Edit Profile" data-click="action14" data-arg0="${escapeHTML(c.customer_id)}" class="icon-btn" title="Edit Profile" type="button">
+                            <button aria-label="Edit Profile" data-click="editCustomer" data-arg0="${escapeHTML(c.customer_id)}" class="icon-btn" title="Edit Profile" type="button">
                                 <span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit</span>
                             </button>
                             <a href="services.html" aria-label="Work Orders History" class="icon-btn" title="Work Orders History">
                                 <span class="material-symbols-outlined text-[20px]" aria-hidden="true">history</span>
                             </a>
-                            <button aria-label="Delete Profile" data-click="action15" data-arg0="${escapeHTML(c.customer_id)}" class="icon-btn icon-btn-danger" title="Delete Profile" type="button">
+                            <button aria-label="Delete Profile" data-click="deleteCustomer" data-arg0="${escapeHTML(c.customer_id)}" class="icon-btn icon-btn-danger" title="Delete Profile" type="button">
                                 <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
                             </button>
                         </div>
@@ -185,15 +180,15 @@ function openEditModal(id) {
     Modal.open({
         title: `Edit Customer #${id}`,
         bodyHTML: `
-            <div class="extracted-style-9 form-group">
+            <div class="mb-field form-group">
                 <label>Full Name *</label>
                 <input type="text" id="edit_cust_name" value="${escapeHTML(c.name)}">
             </div>
-            <div class="extracted-style-9 form-group">
+            <div class="mb-field form-group">
                 <label>Phone Number *</label>
                 <input type="text" id="edit_cust_phone" value="${escapeHTML(c.phone)}">
             </div>
-            <div class="extracted-style-9 form-group">
+            <div class="mb-field form-group">
                 <label>Email Address</label>
                 <input type="email" id="edit_cust_email" value="${escapeHTML(c.email || '')}">
             </div>

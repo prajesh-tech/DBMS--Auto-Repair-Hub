@@ -23,7 +23,7 @@
 <div class="app-shell relative">
     <!-- Top Sticky Header -->
     <template id="pageSearch">
-        <input id="dashboardSearch" data-keyup="action4" class="w-full" placeholder="Search VIN, customer, parts, job ID..." type="text" aria-label="Search dashboard"/>
+        <input id="dashboardSearch" data-keyup="searchDashboard" class="w-full" placeholder="Search VIN, customer, parts, job ID..." type="text" aria-label="Search dashboard"/>
     </template>
     <div id="headerSlot"></div>
 
@@ -53,9 +53,9 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-space-sm shrink-0">
                     <div class="flex items-center bg-surface-container-lowest rounded-default p-1 border border-outline-variant type-caption font-medium text-on-surface-variant" role="group" aria-label="Timeframe filter">
-                        <button type="button" data-click="action7" class="tf-btn px-3 py-1.5 rounded-sm hover:bg-surface-container transition-colors cursor-pointer">Today</button>
-                        <button type="button" data-click="action8" class="tf-btn px-3 py-1.5 rounded-sm hover:bg-surface-container transition-colors cursor-pointer">7 Days</button>
-                        <button type="button" data-click="action9" class="tf-btn px-3 py-1.5 rounded-sm bg-secondary text-on-secondary font-medium transition-colors cursor-pointer">All Time</button>
+                        <button type="button" data-click="filterTimeframeToday" class="tf-btn px-3 py-1.5 rounded-sm hover:bg-surface-container transition-colors cursor-pointer">Today</button>
+                        <button type="button" data-click="filterTimeframeWeek" class="tf-btn px-3 py-1.5 rounded-sm hover:bg-surface-container transition-colors cursor-pointer">7 Days</button>
+                        <button type="button" data-click="filterTimeframeAll" class="tf-btn px-3 py-1.5 rounded-sm bg-secondary text-on-secondary font-medium transition-colors cursor-pointer">All Time</button>
                     </div>
                     <a href="services.html" class="btn">
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span>
@@ -217,10 +217,10 @@
                             </div>
                             <div class="flex flex-wrap items-center gap-space-sm">
                                 <div class="flex items-center bg-surface-container-lowest border border-outline-variant rounded-default p-1 type-caption font-medium text-on-surface-variant" role="group" aria-label="Status filter">
-                                    <button type="button" data-click="action10" class="tbl-filter px-2.5 py-1 rounded-sm bg-secondary text-on-secondary font-medium cursor-pointer">All</button>
-                                    <button type="button" data-click="action11" class="tbl-filter px-2.5 py-1 rounded-sm hover:text-on-surface cursor-pointer">Pending</button>
-                                    <button type="button" data-click="action12" class="tbl-filter px-2.5 py-1 rounded-sm hover:text-on-surface cursor-pointer">In Progress</button>
-                                    <button type="button" data-click="action13" class="tbl-filter px-2.5 py-1 rounded-sm hover:text-on-surface cursor-pointer">Completed</button>
+                                    <button type="button" data-click="filterRecentAll" class="tbl-filter px-2.5 py-1 rounded-sm bg-secondary text-on-secondary font-medium cursor-pointer">All</button>
+                                    <button type="button" data-click="filterRecentPending" class="tbl-filter px-2.5 py-1 rounded-sm hover:text-on-surface cursor-pointer">Pending</button>
+                                    <button type="button" data-click="filterRecentInProgress" class="tbl-filter px-2.5 py-1 rounded-sm hover:text-on-surface cursor-pointer">In Progress</button>
+                                    <button type="button" data-click="filterRecentCompleted" class="tbl-filter px-2.5 py-1 rounded-sm hover:text-on-surface cursor-pointer">Completed</button>
                                 </div>
                                 <a href="services.html" class="btn btn-secondary btn-sm">View All</a>
                             </div>
@@ -280,7 +280,7 @@
                                     <span class="type-caption text-on-surface-variant">ECU Diagnostics</span>
                                 </div>
                                 <div class="w-full bg-surface-container-highest rounded-full h-1">
-                                    <div class="extracted-style-1 bg-secondary h-1 rounded-full"></div>
+                                    <div class="w-pct-75 bg-secondary h-1 rounded-full"></div>
                                 </div>
                             </div>
 
@@ -294,7 +294,7 @@
                                     <span class="type-caption text-on-surface-variant">Brake Rotor</span>
                                 </div>
                                 <div class="w-full bg-surface-container-highest rounded-full h-1">
-                                    <div class="extracted-style-2 bg-secondary h-1 rounded-full"></div>
+                                    <div class="w-pct-90 bg-secondary h-1 rounded-full"></div>
                                 </div>
                             </div>
 
@@ -308,7 +308,7 @@
                                     <span class="type-caption text-on-surface-variant">Full Synthetic Oil</span>
                                 </div>
                                 <div class="w-full bg-surface-container-highest rounded-full h-1">
-                                    <div class="extracted-style-3 bg-primary h-1 rounded-full"></div>
+                                    <div class="w-pct-45 bg-primary h-1 rounded-full"></div>
                                 </div>
                             </div>
 
@@ -322,7 +322,7 @@
                                     <span class="type-caption text-on-surface-variant">Wheel Alignment</span>
                                 </div>
                                 <div class="w-full bg-surface-container-highest rounded-full h-1">
-                                    <div class="extracted-style-4 bg-tertiary h-1 rounded-full"></div>
+                                    <div class="w-pct-100 bg-tertiary h-1 rounded-full"></div>
                                 </div>
                             </div>
                         </div>
@@ -357,7 +357,7 @@
                             </div>
                         </div>
 
-                        <button type="button" data-click="action14" class="btn btn-secondary w-full">
+                        <button type="button" data-click="runDiagnosticScan" class="btn btn-secondary w-full">
                             Run Diagnostic Scan
                         </button>
                     </section>

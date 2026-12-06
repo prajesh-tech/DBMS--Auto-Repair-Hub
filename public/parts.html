@@ -23,7 +23,7 @@
 <div class="app-shell relative">
     <!-- Top Sticky Header -->
     <template id="pageSearch">
-        <input id="headerSearch" data-input="action4" class="w-full" placeholder="Search SKU, part name, inventory..." type="text" aria-label="Search parts"/>
+        <input id="headerSearch" data-input="syncHeaderSearch" class="w-full" placeholder="Search SKU, part name, inventory..." type="text" aria-label="Search parts"/>
     </template>
     <div id="headerSlot"></div>
 
@@ -48,16 +48,16 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-space-sm shrink-0">
-                    <button data-click="action7" class="btn btn-secondary btn-sm" type="button">
+                    <button data-click="focusPartSearch" class="btn btn-secondary btn-sm" type="button">
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">barcode_scanner</span>
                         <span>Filter Barcode</span>
                     </button>
-                    <button data-click="action8" class="btn btn-secondary btn-sm" type="button">
+                    <button data-click="toggleLowStock" class="btn btn-secondary btn-sm" type="button">
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_shipping</span>
                         <span>Restock Alerts</span>
                         <span id="lowStockHeaderBadge" class="badge badge-progress">0</span>
                     </button>
-                    <button class="btn" data-click="action5" type="button">
+                    <button class="btn" data-click="scrollToAddPart" type="button">
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_box</span>
                         <span>Add Inventory Part</span>
                     </button>
@@ -126,7 +126,7 @@
                     <span class="hidden tablet:inline-flex badge badge-progress">Live MariaDB Entry</span>
                 </div>
 
-                <form class="flex flex-col gap-space-md" id="new-part-form" data-submit="action9">
+                <form class="flex flex-col gap-space-md" id="new-part-form" data-submit="submitPart">
                     <div class="grid grid-cols-1 tablet:grid-cols-2 desktop:grid-cols-5 gap-gutter">
                         <div class="flex flex-col gap-space-xs">
                             <label for="input-name" class="type-label text-on-surface">Part Name *</label>
@@ -165,16 +165,16 @@
             <!-- Inventory Filter & Action Bar -->
             <section class="glass-panel p-space-md flex flex-col tablet:flex-row items-stretch tablet:items-center justify-between gap-space-sm">
                 <div class="flex flex-1 items-center gap-space-xs min-w-0">
-                    <input class="w-full max-w-md" id="table-search" data-input="action10" placeholder="Search part name, SKU #..." type="text" aria-label="Search parts table"/>
-                    <button class="btn btn-secondary" data-click="action11" type="button">Search</button>
+                    <input class="w-full max-w-md" id="table-search" data-input="searchParts" placeholder="Search part name, SKU #..." type="text" aria-label="Search parts table"/>
+                    <button class="btn btn-secondary" data-click="applyPartSearch" type="button">Search</button>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-space-xs">
-                    <button class="btn btn-secondary" id="low-stock-toggle" data-click="action8" type="button">
+                    <button class="btn btn-secondary" id="low-stock-toggle" data-click="toggleLowStock" type="button">
                         <span class="material-symbols-outlined text-[20px] text-warning" aria-hidden="true">warning</span>
                         <span>Show Low Stock Only</span>
                     </button>
-                    <button class="btn btn-secondary" data-click="action12" type="button" data-ui-action="secondary">
+                    <button class="btn btn-secondary" data-click="refreshParts" type="button" data-ui-action="secondary">
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sync</span>
                         <span>Refresh</span>
                     </button>
@@ -208,11 +208,11 @@
                 <div class="flex flex-col tablet:flex-row items-center justify-between gap-space-sm p-space-md bg-surface-container-low border-t border-outline-variant">
                     <span id="paginationInfo" class="type-caption text-on-surface-variant">Showing items</span>
                     <div class="flex items-center gap-space-xs">
-                        <button aria-label="Previous page" id="prevBtn" data-click="action13" class="btn btn-secondary btn-sm" type="button">
+                        <button aria-label="Previous page" id="prevBtn" data-click="prevPage" class="btn btn-secondary btn-sm" type="button">
                             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
                         </button>
                         <span id="pageNumberDisplay" class="px-3 py-1 rounded-default type-caption font-medium bg-secondary text-on-secondary">1</span>
-                        <button aria-label="Next page" id="nextBtn" data-click="action14" class="btn btn-secondary btn-sm" type="button">
+                        <button aria-label="Next page" id="nextBtn" data-click="nextPage" class="btn btn-secondary btn-sm" type="button">
                             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_right</span>
                         </button>
                     </div>
@@ -236,7 +236,7 @@
                                 <span class="font-semibold text-tertiary">84%</span>
                             </div>
                             <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
-                                <div class="extracted-style-5 h-full bg-tertiary rounded-full"></div>
+                                <div class="w-pct-84 h-full bg-tertiary rounded-full"></div>
                             </div>
                             <span class="type-caption text-on-surface-variant">Rack 1-4 • 620 units capacity</span>
                         </div>
@@ -246,7 +246,7 @@
                                 <span class="font-semibold text-secondary">62%</span>
                             </div>
                             <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
-                                <div class="extracted-style-6 h-full bg-secondary rounded-full"></div>
+                                <div class="w-pct-62 h-full bg-secondary rounded-full"></div>
                             </div>
                             <span class="type-caption text-on-surface-variant">Rack 5-8 • 340 units capacity</span>
                         </div>
@@ -256,7 +256,7 @@
                                 <span class="font-semibold text-error">91%</span>
                             </div>
                             <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
-                                <div class="extracted-style-7 h-full bg-error rounded-full"></div>
+                                <div class="w-pct-91 h-full bg-error rounded-full"></div>
                             </div>
                             <span class="type-caption text-on-surface-variant">Rack 9-12 • 180 units capacity</span>
                         </div>
@@ -294,7 +294,7 @@
                             <span class="type-caption font-semibold text-tertiary">Delivered</span>
                         </div>
                     </div>
-                    <button data-click="action15" class="btn btn-secondary w-full" type="button">
+                    <button data-click="viewPurchaseOrders" class="btn btn-secondary w-full" type="button">
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
                         <span>View All Purchase Orders</span>
                     </button>
@@ -305,13 +305,13 @@
 
         <!-- Interactive Stock Adjustment Modal Dialog -->
         <div class="modal-overlay hidden" id="stock-modal" role="dialog" aria-modal="true" aria-labelledby="modal-part-name">
-            <div class="modal-dialog flex flex-col gap-space-md" data-click="action6">
+            <div class="modal-dialog flex flex-col gap-space-md" data-click="stopPropagation">
                 <div class="modal-header">
                     <div class="flex items-center gap-space-xs">
                         <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">edit_note</span>
                         <h3>Adjust Part Stock</h3>
                     </div>
-                    <button aria-label="Close" class="modal-close-btn" data-click="action16" type="button">
+                    <button aria-label="Close" class="modal-close-btn" data-click="closeStockModal" type="button">
                         <span class="material-symbols-outlined" aria-hidden="true">close</span>
                     </button>
                 </div>
@@ -322,14 +322,14 @@
                 <div class="flex flex-col gap-space-xs">
                     <label for="modal-qty-input" class="type-label text-on-surface">Updated Quantity in Bin</label>
                     <div class="flex items-center gap-space-xs">
-                        <button class="btn btn-secondary" data-click="action17" type="button" aria-label="Decrease quantity">-</button>
+                        <button class="btn btn-secondary" data-click="decrementStock" type="button" aria-label="Decrease quantity">-</button>
                         <input class="text-center flex-1 font-semibold" id="modal-qty-input" min="0" type="number"/>
-                        <button class="btn btn-secondary" data-click="action18" type="button" aria-label="Increase quantity">+</button>
+                        <button class="btn btn-secondary" data-click="incrementStock" type="button" aria-label="Increase quantity">+</button>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn btn-secondary" data-click="action16" type="button">Cancel</button>
-                    <button class="btn" data-click="action19" type="button">Save Changes</button>
+                    <button class="btn btn-secondary" data-click="closeStockModal" type="button">Cancel</button>
+                    <button class="btn" data-click="saveStockModal" type="button">Save Changes</button>
                 </div>
             </div>
         </div>

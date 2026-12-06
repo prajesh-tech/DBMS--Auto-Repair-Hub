@@ -23,7 +23,7 @@
 <div class="app-shell relative">
     <!-- Top Sticky Header -->
     <template id="pageSearch">
-        <input id="searchInput" data-input="action5" data-keyup="action6" class="w-full" placeholder="Search customer, vehicle, description..." type="text" aria-label="Search service jobs"/>
+        <input id="searchInput" data-input="searchServices" data-keyup="searchServicesOnEnter" class="w-full" placeholder="Search customer, vehicle, description..." type="text" aria-label="Search service jobs"/>
     </template>
     <div id="headerSlot"></div>
 
@@ -52,7 +52,7 @@
                     <p class="type-body-md text-on-surface-variant">Track work orders, assign mechanics, process invoices, and monitor diagnostic throughput.</p>
                 </div>
                 <div class="flex items-center gap-space-sm shrink-0">
-                    <button type="button" data-click="action8" class="btn">
+                    <button type="button" data-click="toggleAddService" class="btn">
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span>
                         <span>New Service Order</span>
                     </button>
@@ -134,7 +134,7 @@
                     </div>
                     <div class="card-footer">
                         <span>Ready for Mechanic</span>
-                        <button type="button" data-click="action10" class="text-secondary font-medium hover:underline cursor-pointer">View Queue →</button>
+                        <button type="button" data-click="viewPendingQueue" class="text-secondary font-medium hover:underline cursor-pointer">View Queue →</button>
                     </div>
                 </article>
             </section>
@@ -151,12 +151,12 @@
                             <p class="type-caption text-on-surface-variant">Schedule maintenance job, assign mechanic technician, and quote costs.</p>
                         </div>
                     </div>
-                    <button type="button" aria-label="Close" data-click="action8" class="icon-btn">
+                    <button type="button" aria-label="Close" data-click="toggleAddService" class="icon-btn">
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
                     </button>
                 </div>
 
-                <form id="addServiceForm" data-submit="action11" class="flex flex-col gap-space-md">
+                <form id="addServiceForm" data-submit="submitService" class="flex flex-col gap-space-md">
                     <div class="grid grid-cols-1 tablet:grid-cols-3 gap-gutter">
                         <div class="flex flex-col gap-space-xs">
                             <label for="service_car_id" class="type-label text-on-surface">Target Vehicle *</label>
@@ -197,7 +197,7 @@
                     </div>
 
                     <div class="flex justify-end gap-space-sm pt-space-xs">
-                        <button type="button" data-click="action8" class="btn btn-secondary">Cancel</button>
+                        <button type="button" data-click="toggleAddService" class="btn btn-secondary">Cancel</button>
                         <button type="submit" class="btn" data-ui-action="primary">Create Work Order</button>
                     </div>
                 </form>
@@ -215,10 +215,10 @@
                             </div>
                             <div class="flex flex-wrap items-center gap-space-sm">
                                 <div class="flex items-center bg-surface-container-lowest border border-outline-variant rounded-default p-1 type-caption font-medium text-on-surface-variant" role="group" aria-label="Status filter">
-                                    <button type="button" id="btnFilterAll" data-click="action12" class="tbl-filter px-2.5 py-1 rounded-sm bg-secondary text-on-secondary font-medium cursor-pointer">All</button>
-                                    <button type="button" id="btnFilterPending" data-click="action13" class="tbl-filter px-2.5 py-1 rounded-sm hover:text-on-surface cursor-pointer">Pending</button>
-                                    <button type="button" id="btnFilterProgress" data-click="action14" class="tbl-filter px-2.5 py-1 rounded-sm hover:text-on-surface cursor-pointer">In Progress</button>
-                                    <button type="button" id="btnFilterCompleted" data-click="action15" class="tbl-filter px-2.5 py-1 rounded-sm hover:text-on-surface cursor-pointer">Completed</button>
+                                    <button type="button" id="btnFilterAll" data-click="filterAll" class="tbl-filter px-2.5 py-1 rounded-sm bg-secondary text-on-secondary font-medium cursor-pointer">All</button>
+                                    <button type="button" id="btnFilterPending" data-click="filterPending" class="tbl-filter px-2.5 py-1 rounded-sm hover:text-on-surface cursor-pointer">Pending</button>
+                                    <button type="button" id="btnFilterProgress" data-click="filterInProgress" class="tbl-filter px-2.5 py-1 rounded-sm hover:text-on-surface cursor-pointer">In Progress</button>
+                                    <button type="button" id="btnFilterCompleted" data-click="filterCompleted" class="tbl-filter px-2.5 py-1 rounded-sm hover:text-on-surface cursor-pointer">Completed</button>
                                 </div>
                                 
                             </div>
@@ -251,8 +251,8 @@
                             <span id="paginationInfo">Showing 0 of 0 recorded jobs</span>
                         </div>
                         <div class="flex items-center gap-space-xs">
-                            <button type="button" id="prevBtn" data-click="action16" class="btn btn-secondary btn-sm">Previous</button>
-                            <button type="button" id="nextBtn" data-click="action17" class="btn btn-secondary btn-sm">Next</button>
+                            <button type="button" id="prevBtn" data-click="prevPage" class="btn btn-secondary btn-sm">Previous</button>
+                            <button type="button" id="nextBtn" data-click="nextPage" class="btn btn-secondary btn-sm">Next</button>
                         </div>
                     </div>
                 </section>
@@ -279,7 +279,7 @@
                                     <span class="type-caption text-on-surface-variant">ECU Firmware / 65%</span>
                                 </div>
                                 <div class="w-full bg-surface-container-highest rounded-full h-1">
-                                    <div class="extracted-style-10 bg-secondary h-1 rounded-full"></div>
+                                    <div class="w-pct-65 bg-secondary h-1 rounded-full"></div>
                                 </div>
                             </div>
 
@@ -293,7 +293,7 @@
                                     <span class="type-caption text-on-surface-variant">Brake Rotor / 90%</span>
                                 </div>
                                 <div class="w-full bg-surface-container-highest rounded-full h-1">
-                                    <div class="extracted-style-2 bg-secondary h-1 rounded-full"></div>
+                                    <div class="w-pct-90 bg-secondary h-1 rounded-full"></div>
                                 </div>
                             </div>
 
@@ -307,7 +307,7 @@
                                     <span class="type-caption text-on-surface-variant">Suspension Tuning</span>
                                 </div>
                                 <div class="w-full bg-surface-container-highest rounded-full h-1">
-                                    <div class="extracted-style-11 bg-primary h-1 rounded-full"></div>
+                                    <div class="w-pct-30 bg-primary h-1 rounded-full"></div>
                                 </div>
                             </div>
 
@@ -321,14 +321,14 @@
                                     <span class="type-caption text-on-surface-variant">Lube &amp; Alignment</span>
                                 </div>
                                 <div class="w-full bg-surface-container-highest rounded-full h-1">
-                                    <div class="extracted-style-4 bg-tertiary h-1 rounded-full"></div>
+                                    <div class="w-pct-100 bg-tertiary h-1 rounded-full"></div>
                                 </div>
                             </div>
                         </div>
 
                         <div class="pt-space-sm flex items-center justify-between type-caption text-on-surface-variant border-t border-outline-variant">
                             <span>Technician on Duty: <strong class="text-on-surface">Marcus V.</strong></span>
-                            <button type="button" data-click="action18" class="text-secondary font-medium hover:underline cursor-pointer">Reassign Bays</button>
+                            <button type="button" data-click="reassignBays" class="text-secondary font-medium hover:underline cursor-pointer">Reassign Bays</button>
                         </div>
                     </section>
 
@@ -356,7 +356,7 @@
                             </div>
                         </div>
 
-                        <button type="button" data-click="action7" class="btn btn-secondary w-full">
+                        <button type="button" data-click="runDiagnosticScan" class="btn btn-secondary w-full">
                             Run Diagnostic Scan
                         </button>
                     </section>

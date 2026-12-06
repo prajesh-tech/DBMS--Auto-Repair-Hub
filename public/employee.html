@@ -23,7 +23,7 @@
 <div class="app-shell relative">
     <!-- Top Sticky Header -->
     <template id="pageSearch">
-        <input id="searchInput" data-input="action5" data-keyup="action6" class="w-full" placeholder="Search by name, role, phone..." type="text" aria-label="Search employees"/>
+        <input id="searchInput" data-input="searchEmployees" data-keyup="searchEmployeesOnEnter" class="w-full" placeholder="Search by name, role, phone..." type="text" aria-label="Search employees"/>
     </template>
     <div id="headerSlot"></div>
 
@@ -52,7 +52,7 @@
                     <p class="type-body-md text-on-surface-variant">Manage technician credentials, service roles, phone registries, and compensation.</p>
                 </div>
                 <div class="flex items-center gap-space-sm shrink-0">
-                    <button type="button" data-click="action7" class="btn" data-ui-action="primary">
+                    <button type="button" data-click="toggleAddEmployee" class="btn" data-ui-action="primary">
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person_add</span>
                         <span>Add Employee</span>
                     </button>
@@ -148,12 +148,12 @@
                             <p class="type-caption text-on-surface-variant">Register technician, advisor, or administrator details into the HR registry.</p>
                         </div>
                     </div>
-                    <button type="button" aria-label="Close" data-click="action7" class="icon-btn">
+                    <button type="button" aria-label="Close" data-click="toggleAddEmployee" class="icon-btn">
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
                     </button>
                 </div>
 
-                <form id="addEmployeeForm" data-submit="action9" class="flex flex-col gap-space-md">
+                <form id="addEmployeeForm" data-submit="submitEmployee" class="flex flex-col gap-space-md">
                     <div class="grid grid-cols-1 tablet:grid-cols-2 gap-gutter">
                         <div class="flex flex-col gap-space-xs">
                             <label for="emp_name" class="type-label text-on-surface">Full Legal Name *</label>
@@ -177,7 +177,7 @@
                     </div>
 
                     <div class="flex justify-end gap-space-sm pt-space-xs">
-                        <button type="button" data-click="action7" class="btn btn-secondary">Cancel</button>
+                        <button type="button" data-click="toggleAddEmployee" class="btn btn-secondary">Cancel</button>
                         <button type="submit" class="btn">Save Employee</button>
                     </div>
                 </form>
@@ -191,11 +191,11 @@
                         <p class="type-caption text-on-surface-variant">Active personnel records, designations, and contact allocations.</p>
                     </div>
                     <div class="flex items-center gap-space-sm">
-                        <button type="button" data-click="action10" class="btn btn-secondary btn-sm" data-ui-action="secondary">
+                        <button type="button" data-click="refreshEmployees" class="btn btn-secondary btn-sm" data-ui-action="secondary">
                             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">refresh</span>
                             <span>Refresh</span>
                         </button>
-                        <button type="button" data-click="action7" class="btn btn-sm" data-ui-action="primary">
+                        <button type="button" data-click="toggleAddEmployee" class="btn btn-sm" data-ui-action="primary">
                             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
                             <span>Add Employee</span>
                         </button>
@@ -224,8 +224,8 @@
                 <div class="flex flex-col tablet:flex-row items-center justify-between gap-space-sm px-space-md py-space-sm border-t border-outline-variant bg-surface-container-low type-caption text-on-surface-variant">
                     <span id="paginationInfo">Showing 0 of 0 staff members</span>
                     <div class="flex items-center gap-space-xs">
-                        <button type="button" id="prevBtn" data-click="action11" class="btn btn-secondary btn-sm">Previous</button>
-                        <button type="button" id="nextBtn" data-click="action12" class="btn btn-secondary btn-sm">Next</button>
+                        <button type="button" id="prevBtn" data-click="prevPage" class="btn btn-secondary btn-sm">Previous</button>
+                        <button type="button" id="nextBtn" data-click="nextPage" class="btn btn-secondary btn-sm">Next</button>
                     </div>
                 </div>
             </section>

@@ -1,6 +1,6 @@
 
 const actions = {
-  action1: function(event) { window.history.back() }
+  goBack: function() { window.history.back(); }
 };
 document.addEventListener('click', event => {
   const element = event.target.closest('[data-click]');

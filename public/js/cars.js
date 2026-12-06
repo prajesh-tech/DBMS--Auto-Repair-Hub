@@ -5,20 +5,15 @@
   document.body.classList.add('auth-ready');
 
 const actions = {
-  action1: function(event) { if(document.documentElement.classList.contains('dark')) API.toggleTheme() },
-  action2: function(event) { API.toggleTheme() },
-  action3: function(event) { logout() },
-  action4: function(event) { toggleMobileNav() },
-  action5: function(event) { debounceSearch() },
-  action6: function(event) { if(event.key==='Enter') loadCars(1) },
-  action7: function(event) { toggleAddCarDrawer() },
-  action8: function(event) { event.stopPropagation() },
-  action9: function(event) { handleAddCar(event) },
-  action10: function(event) { loadCars(currentPage) },
-  action11: function(event) { changePage(-1) },
-  action12: function(event) { changePage(1) },
-  action13: function(event) { openEditModal(Number(this.dataset.arg0)) },
-  action14: function(event) { confirmDelete(Number(this.dataset.arg0)) }
+  searchCars: function() { debounceSearch(); },
+  searchCarsOnEnter: function(event) { if (event.key === 'Enter') loadCars(1); },
+  toggleAddCar: function() { toggleAddCarDrawer(); },
+  submitCar: function(event) { handleAddCar(event); },
+  refreshCars: function() { loadCars(currentPage); },
+  prevPage: function() { changePage(-1); },
+  nextPage: function() { changePage(1); },
+  editCar: function() { openEditModal(Number(this.dataset.arg0)); },
+  deleteCar: function() { confirmDelete(Number(this.dataset.arg0)); }
 };
 document.addEventListener('click', event => {
   const element = event.target.closest('[data-click]');
@@ -143,10 +138,10 @@ async function loadCars(page = 1) {
                 </td>
                 <td class="text-right">
                     <div class="inline-flex items-center gap-space-xs">
-                        <button type="button" data-click="action13" data-arg0="${escapeHTML(c.car_id)}" data-ui-action="edit">
+                        <button type="button" data-click="editCar" data-arg0="${escapeHTML(c.car_id)}" data-ui-action="edit">
                             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span> Edit
                         </button>
-                        <button type="button" data-click="action14" data-arg0="${escapeHTML(c.car_id)}" data-ui-action="danger">
+                        <button type="button" data-click="deleteCar" data-arg0="${escapeHTML(c.car_id)}" data-ui-action="danger">
                             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span> Delete
                         </button>
                     </div>

@@ -23,7 +23,7 @@
 <div class="app-shell relative">
     <!-- Top Sticky Header -->
     <template id="pageSearch">
-        <input data-input="action4" class="w-full" placeholder="Search customer, phone, email, VIN..." type="text" aria-label="Search customers"/>
+        <input data-input="syncHeaderSearch" class="w-full" placeholder="Search customer, phone, email, VIN..." type="text" aria-label="Search customers"/>
     </template>
     <div id="headerSlot"></div>
 
@@ -47,7 +47,7 @@
                     </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-space-sm shrink-0">
-                    <button data-click="action7" class="btn btn-secondary" type="button">
+                    <button data-click="printCustomers" class="btn btn-secondary" type="button">
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">file_download</span>
                         <span>Print / Export</span>
                     </button>
@@ -122,7 +122,7 @@
                     </button>
                 </div>
 
-                <form class="flex flex-col gap-space-md" id="customer-form" data-submit="action8">
+                <form class="flex flex-col gap-space-md" id="customer-form" data-submit="submitCustomer">
                     <div class="grid grid-cols-1 tablet:grid-cols-3 gap-gutter">
                         <div class="flex flex-col gap-space-xs">
                             <label for="input-name" class="type-label text-on-surface">
@@ -165,10 +165,10 @@
             <!-- Filter & Search Controls -->
             <section class="glass-panel p-space-md flex flex-col tablet:flex-row items-stretch tablet:items-center justify-between gap-space-md">
                 <div class="relative flex-1">
-                    <input class="w-full" id="customer-search-input" data-input="action9" placeholder="Search by customer name, phone, or email..." type="text" aria-label="Filter customer records"/>
+                    <input class="w-full" id="customer-search-input" data-input="searchCustomers" placeholder="Search by customer name, phone, or email..." type="text" aria-label="Filter customer records"/>
                 </div>
                 <div class="flex items-center gap-space-sm">
-                    <button data-click="action10" class="btn btn-secondary" id="refresh-table-btn" title="Sync database" type="button">
+                    <button data-click="refreshCustomers" class="btn btn-secondary" id="refresh-table-btn" title="Sync database" type="button">
                         <span class="material-symbols-outlined text-[20px]" id="refresh-icon" aria-hidden="true">sync</span>
                         <span>Refresh</span>
                     </button>
@@ -211,11 +211,11 @@
                         Showing customer records
                     </span>
                     <div class="flex items-center gap-space-xs">
-                        <button aria-label="Previous page" id="prevBtn" data-click="action11" class="btn btn-secondary btn-sm" type="button">
+                        <button aria-label="Previous page" id="prevBtn" data-click="prevPage" class="btn btn-secondary btn-sm" type="button">
                             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
                         </button>
                         <span id="pageDisplay" class="px-3 py-1 rounded-default bg-secondary text-on-secondary type-caption font-medium">1</span>
-                        <button aria-label="Next page" id="nextBtn" data-click="action12" class="btn btn-secondary btn-sm" type="button">
+                        <button aria-label="Next page" id="nextBtn" data-click="nextPage" class="btn btn-secondary btn-sm" type="button">
                             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_right</span>
                         </button>
                     </div>
@@ -262,7 +262,7 @@
                             <span class="font-semibold text-on-surface">88% on track</span>
                         </div>
                         <div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
-                            <div class="extracted-style-8 h-full bg-secondary rounded-full"></div>
+                            <div class="w-pct-88 h-full bg-secondary rounded-full"></div>
                         </div>
                         <p class="type-caption text-on-surface-variant mt-1">Automatic maintenance reminders active across active accounts.</p>
                     </div>

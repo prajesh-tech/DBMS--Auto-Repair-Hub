@@ -49,14 +49,14 @@
                 <!-- Segmented Control & Actions -->
                 <div class="flex flex-wrap items-center gap-space-sm">
                     <div class="flex items-center type-caption font-medium text-on-surface-variant" role="group" aria-label="Analytics timeframe">
-                        <button data-click="action6" class="tf-btn timeframe-btn text-on-surface-variant hover:text-on-surface cursor-pointer" type="button">Today</button>
-                        <button data-click="action7" class="tf-btn timeframe-btn text-on-surface-variant hover:text-on-surface cursor-pointer" type="button">This Week</button>
-                        <button data-click="action8" class="tf-btn timeframe-btn active-timeframe text-on-secondary bg-secondary font-medium cursor-pointer" type="button">This Month</button>
-                        <button data-click="action9" class="tf-btn timeframe-btn text-on-surface-variant hover:text-on-surface hidden tablet:inline-block cursor-pointer" type="button">This Year</button>
-                        <button data-click="action10" class="tf-btn timeframe-btn text-on-surface-variant hover:text-on-surface hidden tablet:inline-block cursor-pointer" type="button">All Time</button>
+                        <button data-click="timeframeToday" class="tf-btn timeframe-btn text-on-surface-variant hover:text-on-surface cursor-pointer" type="button">Today</button>
+                        <button data-click="timeframeWeek" class="tf-btn timeframe-btn text-on-surface-variant hover:text-on-surface cursor-pointer" type="button">This Week</button>
+                        <button data-click="timeframeMonth" class="tf-btn timeframe-btn active-timeframe text-on-secondary bg-secondary font-medium cursor-pointer" type="button">This Month</button>
+                        <button data-click="timeframeYear" class="tf-btn timeframe-btn text-on-surface-variant hover:text-on-surface hidden tablet:inline-block cursor-pointer" type="button">This Year</button>
+                        <button data-click="timeframeAll" class="tf-btn timeframe-btn text-on-surface-variant hover:text-on-surface hidden tablet:inline-block cursor-pointer" type="button">All Time</button>
                     </div>
 
-                    <select id="timeframeSelect" class="hidden" data-change="action11" aria-label="Timeframe select">
+                    <select id="timeframeSelect" class="hidden" data-change="refreshAnalytics" aria-label="Timeframe select">
                         <option value="today">Today</option>
                         <option value="week">Week</option>
                         <option value="month" selected>Month</option>
@@ -64,7 +64,7 @@
                         <option value="all">All</option>
                     </select>
 
-                    <button data-click="action12" class="btn" type="button">
+                    <button data-click="exportReport" class="btn" type="button">
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">download</span>
                         <span>Export Report</span>
                     </button>
@@ -284,7 +284,7 @@
                                     <span class="type-caption text-on-surface-variant">Total Amount</span>
                                     <span id="invTotalCost" class="type-title text-on-surface">$0.00</span>
                                 </div>
-                                <button id="invDownloadBtn" data-click="action13" class="btn btn-sm" type="button">
+                                <button id="invDownloadBtn" data-click="downloadFeaturedInvoice" class="btn btn-sm" type="button">
                                     <span class="material-symbols-outlined text-[18px]" aria-hidden="true">picture_as_pdf</span>
                                     <span>Download PDF</span>
                                 </button>
@@ -316,7 +316,7 @@
                                     <span class="type-caption text-on-surface font-semibold shrink-0">$18,540</span>
                                 </div>
                                 <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
-                                    <div class="extracted-style-12 h-full rounded-full bg-secondary"></div>
+                                    <div class="w-pct-92 h-full rounded-full bg-secondary"></div>
                                 </div>
                                 <div class="flex items-center justify-between type-caption text-on-surface-variant">
                                     <span>412 units utilized</span>
@@ -333,7 +333,7 @@
                                     <span class="type-caption text-on-surface font-semibold shrink-0">$24,140</span>
                                 </div>
                                 <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
-                                    <div class="extracted-style-13 h-full rounded-full bg-secondary"></div>
+                                    <div class="w-pct-78 h-full rounded-full bg-secondary"></div>
                                 </div>
                                 <div class="flex items-center justify-between type-caption text-on-surface-variant">
                                     <span>284 sets installed</span>
@@ -350,7 +350,7 @@
                                     <span class="type-caption text-on-surface font-semibold shrink-0">$6,860</span>
                                 </div>
                                 <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
-                                    <div class="extracted-style-14 h-full rounded-full bg-secondary"></div>
+                                    <div class="w-pct-64 h-full rounded-full bg-secondary"></div>
                                 </div>
                                 <div class="flex items-center justify-between type-caption text-on-surface-variant">
                                     <span>196 units consumed</span>
@@ -367,7 +367,7 @@
                                     <span class="type-caption text-on-surface font-semibold shrink-0">$15,180</span>
                                 </div>
                                 <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
-                                    <div class="extracted-style-3 h-full rounded-full bg-secondary"></div>
+                                    <div class="w-pct-45 h-full rounded-full bg-secondary"></div>
                                 </div>
                                 <div class="flex items-center justify-between type-caption text-on-surface-variant">
                                     <span>138 units installed</span>
@@ -394,7 +394,7 @@
                         <span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">update</span>
                         <span id="lastUpdatedTime">Updated moments ago</span>
                     </span>
-                    <button data-click="action5" class="btn btn-secondary btn-sm" type="button" data-ui-action="secondary">
+                    <button data-click="refreshAnalytics" class="btn btn-secondary btn-sm" type="button" data-ui-action="secondary">
                         Refresh Stream
                     </button>
                 </div>

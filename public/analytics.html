@@ -48,12 +48,12 @@
 
                 <!-- Segmented Control & Actions -->
                 <div class="flex flex-wrap items-center gap-space-sm">
-                    <div class="flex items-center bg-surface-container-lowest p-1 rounded-default border border-outline-variant type-caption font-medium text-on-surface-variant" role="group" aria-label="Analytics timeframe">
-                        <button data-click="action6" class="timeframe-btn px-3 py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer" type="button">Today</button>
-                        <button data-click="action7" class="timeframe-btn px-3 py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer" type="button">This Week</button>
-                        <button data-click="action8" class="timeframe-btn active-timeframe px-3 py-1.5 rounded-sm text-on-secondary bg-secondary font-medium cursor-pointer" type="button">This Month</button>
-                        <button data-click="action9" class="timeframe-btn px-3 py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface transition-colors hidden tablet:inline-block cursor-pointer" type="button">This Year</button>
-                        <button data-click="action10" class="timeframe-btn px-3 py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface transition-colors hidden tablet:inline-block cursor-pointer" type="button">All Time</button>
+                    <div class="flex items-center type-caption font-medium text-on-surface-variant" role="group" aria-label="Analytics timeframe">
+                        <button data-click="action6" class="tf-btn timeframe-btn text-on-surface-variant hover:text-on-surface cursor-pointer" type="button">Today</button>
+                        <button data-click="action7" class="tf-btn timeframe-btn text-on-surface-variant hover:text-on-surface cursor-pointer" type="button">This Week</button>
+                        <button data-click="action8" class="tf-btn timeframe-btn active-timeframe text-on-secondary bg-secondary font-medium cursor-pointer" type="button">This Month</button>
+                        <button data-click="action9" class="tf-btn timeframe-btn text-on-surface-variant hover:text-on-surface hidden tablet:inline-block cursor-pointer" type="button">This Year</button>
+                        <button data-click="action10" class="tf-btn timeframe-btn text-on-surface-variant hover:text-on-surface hidden tablet:inline-block cursor-pointer" type="button">All Time</button>
                     </div>
 
                     <select id="timeframeSelect" class="hidden" data-change="action11" aria-label="Timeframe select">
@@ -97,7 +97,7 @@
                             <span class="type-caption uppercase tracking-wider text-on-surface-variant">Active Service Jobs</span>
                             <span id="statActiveJobs" class="type-headline-md text-on-surface">0</span>
                         </div>
-                        <div class="p-space-sm rounded-default bg-surface-container-high text-primary">
+                        <div class="p-space-sm rounded-default bg-secondary-container text-on-secondary-container">
                             <span class="material-symbols-outlined text-[24px]" aria-hidden="true">garage</span>
                         </div>
                     </div>
@@ -117,9 +117,9 @@
                             <span class="material-symbols-outlined text-[24px]" aria-hidden="true">inventory_2</span>
                         </div>
                     </div>
-                    <div class="flex items-center justify-between bg-surface-container-lowest px-space-sm py-space-xs rounded-default border border-outline-variant">
-                        <span class="type-caption text-on-surface-variant">Component Sales</span>
-                        <a href="parts.html" class="type-caption text-secondary hover:underline font-medium">Manage Parts →</a>
+                    <div class="card-footer">
+                        <span>Component Sales</span>
+                        <a href="parts.html" class="text-secondary hover:underline font-medium">Manage Parts →</a>
                     </div>
                 </article>
 
@@ -129,7 +129,7 @@
                             <span class="type-caption uppercase tracking-wider text-on-surface-variant">Total Customers</span>
                             <span id="statCustomers" class="type-headline-md text-on-surface">0</span>
                         </div>
-                        <div class="p-space-sm rounded-default bg-tertiary-container text-on-tertiary-container">
+                        <div class="p-space-sm rounded-default bg-secondary-container text-on-secondary-container">
                             <span class="material-symbols-outlined text-[24px]" aria-hidden="true">group</span>
                         </div>
                     </div>

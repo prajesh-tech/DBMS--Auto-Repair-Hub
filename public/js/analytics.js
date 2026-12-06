@@ -135,7 +135,11 @@ async function loadAnalytics() {
     }
 }
 
+let lastTrends = [];
+document.addEventListener('themechange', () => { if (chartInstance) renderChart(lastTrends); });
+
 function renderChart(trendsData) {
+    lastTrends = trendsData;
     const ctx = document.getElementById('revenueChart').getContext('2d');
     if (chartInstance) {
         chartInstance.destroy();

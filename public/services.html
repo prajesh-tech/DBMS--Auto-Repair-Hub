@@ -72,7 +72,7 @@
                         <div id="statServiceRevenue" class="type-headline-md text-on-surface">$0.00</div>
                         <p class="type-body-md text-on-surface-variant mt-1">Completed Billing Value</p>
                     </div>
-                    <div class="flex items-center justify-between type-caption text-on-surface-variant bg-surface-container-lowest px-space-sm py-space-xs rounded-default border border-outline-variant">
+                    <div class="card-footer">
                         <span id="statCompletedBadge">0 Invoices Closed</span>
                         <a href="analytics.html" class="text-secondary font-medium hover:underline">Financials →</a>
                     </div>
@@ -80,7 +80,7 @@
 
                 <article class="glass-card flex flex-col justify-between gap-space-md">
                     <div class="flex items-start justify-between">
-                        <div class="w-11 h-11 rounded-md bg-surface-container-high flex items-center justify-center text-primary">
+                        <div class="w-11 h-11 rounded-md bg-secondary-container flex items-center justify-center text-on-secondary-container">
                             <span class="material-symbols-outlined text-[24px]" aria-hidden="true">assignment</span>
                         </div>
                         <span class="badge badge-progress">Total</span>
@@ -92,7 +92,7 @@
                         </div>
                         <p class="type-body-md text-on-surface-variant mt-1">Recorded Work Orders</p>
                     </div>
-                    <div class="flex items-center justify-between type-caption text-on-surface-variant bg-surface-container-lowest px-space-sm py-space-xs rounded-default border border-outline-variant">
+                    <div class="card-footer">
                         <span>Workshop Throughput</span>
                         <span class="text-secondary font-medium">Audited</span>
                     </div>
@@ -112,7 +112,7 @@
                         </div>
                         <p class="type-body-md text-on-surface-variant mt-1">Under Repair Now</p>
                     </div>
-                    <div class="flex items-center justify-between type-caption text-on-surface-variant bg-surface-container-lowest px-space-sm py-space-xs rounded-default border border-outline-variant">
+                    <div class="card-footer">
                         <span>Hydraulic Lifts Active</span>
                         <span class="text-secondary font-medium">Live Feed</span>
                     </div>
@@ -120,7 +120,7 @@
 
                 <article class="glass-card flex flex-col justify-between gap-space-md">
                     <div class="flex items-start justify-between">
-                        <div class="w-11 h-11 rounded-md bg-warning-container flex items-center justify-center text-on-warning-container">
+                        <div class="w-11 h-11 rounded-md bg-secondary-container flex items-center justify-center text-on-secondary-container">
                             <span class="material-symbols-outlined text-[24px]" aria-hidden="true">pending_actions</span>
                         </div>
                         <span class="badge badge-pending">Queue</span>
@@ -132,7 +132,7 @@
                         </div>
                         <p class="type-body-md text-on-surface-variant mt-1">Awaiting Inspection</p>
                     </div>
-                    <div class="flex items-center justify-between type-caption text-on-surface-variant bg-surface-container-lowest px-space-sm py-space-xs rounded-default border border-outline-variant">
+                    <div class="card-footer">
                         <span>Ready for Mechanic</span>
                         <button type="button" data-click="action10" class="text-secondary font-medium hover:underline cursor-pointer">View Queue →</button>
                     </div>
@@ -220,10 +220,7 @@
                                     <button type="button" id="btnFilterProgress" data-click="action14" class="tbl-filter px-2.5 py-1 rounded-sm hover:text-on-surface cursor-pointer">In Progress</button>
                                     <button type="button" id="btnFilterCompleted" data-click="action15" class="tbl-filter px-2.5 py-1 rounded-sm hover:text-on-surface cursor-pointer">Completed</button>
                                 </div>
-                                <button type="button" data-click="action8" class="btn btn-sm" data-ui-action="primary">
-                                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
-                                    <span>Add Order</span>
-                                </button>
+                                
                             </div>
                         </div>
 

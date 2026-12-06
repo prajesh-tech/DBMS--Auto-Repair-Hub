@@ -70,17 +70,43 @@ it('shares a single refresh request across simultaneous 401 responses', async ()
   expect(refreshCalls).toBe(1);
 });
 
-it('initializes theme without referencing removed navigation helpers', () => {
+it('toggles between light and dark themes and persists the choice', () => {
+  const attrs = {};
   const setItem = jest.fn();
   const context = {
-    window: {}, document: { addEventListener: () => {}, querySelectorAll: () => [], documentElement: { setAttribute: jest.fn(), classList: { toggle: jest.fn() } } },
-    localStorage: { getItem: () => 'dark', setItem }
+    window: {}, CustomEvent: function (name, init) { this.type = name; this.detail = init.detail; },
+    document: {
+      addEventListener: () => {}, dispatchEvent: jest.fn(), querySelectorAll: () => [],
+      documentElement: { setAttribute: (k, v) => { attrs[k] = v; }, getAttribute: k => attrs[k], classList: { toggle: jest.fn() } }
+    },
+    localStorage: { getItem: () => null, setItem }
   };
   vm.runInNewContext(fs.readFileSync('public/js/api.js', 'utf8'), context);
-  expect(() => context.window.API.initTheme()).not.toThrow();
-  expect(setItem).toHaveBeenCalledWith('theme', 'light');
-  expect(context.document.documentElement.setAttribute).toHaveBeenCalledWith('data-theme', 'light');
-  expect(context.document.documentElement.classList.toggle).toHaveBeenCalledWith('dark', false);
+  attrs['data-theme'] = 'light';
+  context.window.API.toggleTheme();
+  expect(attrs['data-theme']).toBe('dark');
+  expect(setItem).toHaveBeenLastCalledWith('theme', 'dark');
+  expect(context.document.documentElement.classList.toggle).toHaveBeenLastCalledWith('dark', true);
+  context.window.API.toggleTheme();
+  expect(attrs['data-theme']).toBe('light');
+  expect(setItem).toHaveBeenLastCalledWith('theme', 'light');
+});
+
+it('theme.js applies the saved theme, then the OS preference, before first paint', () => {
+  const run = (saved, prefersDark) => {
+    const attrs = {};
+    vm.runInNewContext(fs.readFileSync('public/js/theme.js', 'utf8'), {
+      window: { matchMedia: () => ({ matches: prefersDark }) },
+      localStorage: { getItem: () => saved },
+      document: { documentElement: { setAttribute: (k, v) => { attrs[k] = v; }, classList: { toggle: () => {} } } }
+    });
+    return attrs['data-theme'];
+  };
+  expect(run('dark', false)).toBe('dark');
+  expect(run('light', true)).toBe('light');
+  expect(run(null, true)).toBe('dark');
+  expect(run(null, false)).toBe('light');
+  expect(run('garbage', false)).toBe('light');
 });
 
 it('resolves every local page image, script and stylesheet', () => {

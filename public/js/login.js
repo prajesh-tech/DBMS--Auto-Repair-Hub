@@ -4,6 +4,9 @@ const actions = {
 };
 
     document.addEventListener('DOMContentLoaded', () => {
+        const themeBtn = document.getElementById('themeToggleBtn');
+        if (themeBtn) themeBtn.addEventListener('click', () => API.toggleTheme());
+
         API.get('/api/auth/me').then(res => {
             API.setUser(res.user);
             if (res.user.must_change_password) API.showChangePasswordModal();

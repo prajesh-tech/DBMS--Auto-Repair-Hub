@@ -5,7 +5,6 @@
             main > :first-child { margin-top: 0 !important; }
             main > :last-child { margin-bottom: 0 !important; }
         }
-        ::-webkit-scrollbar { display: none; }
 
 .extracted-style-1 { width: 75%; }
 .extracted-style-2 { width: 90%; }

@@ -176,5 +176,5 @@ Always include a text label; color alone is not enough.
 Material Symbols, 20px or 24px. Icon-only buttons need `aria-label`. Animate only opacity and transform using `motion` tokens; never animate blur. Respect `prefers-reduced-motion`.
  
 ## Theme
-Light only. The `inverse-*` tokens are not a dark theme.
+Light and dark themes. Dark is a token override under `:root[data-theme="dark"]` in `style.css`; never hardcode colors in components. The choice is saved in `localStorage` (`theme`), defaults to the OS preference, and is applied by `js/theme.js` before first paint.
  

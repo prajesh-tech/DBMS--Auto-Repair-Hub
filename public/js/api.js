@@ -224,31 +224,40 @@ const API = {
         });
     },
 
-    // Theme Management (Light-only per Fidelity Modern design.md)
+    // Theme Management (light / dark, persisted in localStorage, applied early by theme.js)
+    getTheme() {
+        return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    },
+
     updateThemeToggleUI() {
         if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
+        const isDark = this.getTheme() === 'dark';
         document.querySelectorAll('#themeToggleBtn, .theme-toggle-btn').forEach(btn => {
             const iconSpan = btn.querySelector ? btn.querySelector('.material-symbols-outlined') : null;
-            if (iconSpan) {
-                iconSpan.textContent = 'light_mode';
-            }
-            btn.setAttribute('aria-label', 'Light Theme Active');
+            if (iconSpan) iconSpan.textContent = isDark ? 'light_mode' : 'dark_mode';
+            btn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+            btn.setAttribute('title', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+            btn.setAttribute('aria-pressed', String(isDark));
         });
     },
 
+    applyTheme(theme, persist = true) {
+        theme = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        if (persist) {
+            const storage = this._getLocalStorage();
+            if (storage && typeof storage.setItem === 'function') {
+                try { storage.setItem('theme', theme); } catch (e) { }
+            }
+        }
+        this.updateThemeToggleUI();
+        if (typeof document.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+            document.dispatchEvent(new CustomEvent('themechange', { detail: { theme } }));
+        }
+    },
+
     initTheme() {
-        const storage = this._getLocalStorage();
-        if (storage && typeof storage.setItem === 'function') {
-            try { storage.setItem('theme', 'light'); } catch (e) { }
-        }
-        if (typeof document !== 'undefined' && document.documentElement) {
-            if (typeof document.documentElement.setAttribute === 'function') {
-                document.documentElement.setAttribute('data-theme', 'light');
-            }
-            if (document.documentElement.classList && typeof document.documentElement.classList.toggle === 'function') {
-                document.documentElement.classList.toggle('dark', false);
-            }
-        }
         this.updateThemeToggleUI();
         this.initNav();
         const user = this.getUser();
@@ -256,7 +265,7 @@ const API = {
     },
 
     toggleTheme() {
-        this.initTheme();
+        this.applyTheme(this.getTheme() === 'dark' ? 'light' : 'dark');
     },
 
     showChangePasswordModal() {

@@ -206,14 +206,18 @@ function openStockModalById(id) {
     document.getElementById('modal-part-name').textContent = p.part_name;
     document.getElementById('modal-part-sku').textContent = 'SKU: ' + p.part_number;
     document.getElementById('modal-qty-input').value = p.stock_quantity;
-    document.body.appendChild(document.getElementById('stock-modal'));
-    document.getElementById('stock-modal').classList.remove('hidden');
-    releaseStockFocus = trapDialogFocus(document.getElementById('stock-modal'), closeStockModal);
+    const modal = document.getElementById('stock-modal');
+    document.body.appendChild(modal);
+    modal.classList.remove('hidden');
+    modal.classList.add('active');
+    releaseStockFocus = trapDialogFocus(modal, closeStockModal);
 }
 
 function closeStockModal() {
     if (releaseStockFocus) { releaseStockFocus(); releaseStockFocus = null; }
-    document.getElementById('stock-modal').classList.add('hidden');
+    const modal = document.getElementById('stock-modal');
+    modal.classList.remove('active');
+    modal.classList.add('hidden');
 }
 
 function incrementStock() {

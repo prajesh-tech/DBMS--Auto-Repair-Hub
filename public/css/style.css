@@ -661,6 +661,10 @@ code.vin-code {
   visibility: visible;
 }
 
+.modal-overlay.hidden {
+  display: none;
+}
+
 .modal-dialog {
   width: 100%;
   max-width: 560px;

@@ -16,7 +16,7 @@ window.Layout = {
     ).join('');
 
     const brand = '<a href="index.html" class="layout-brand" aria-label="Auto Repair Hub home" title="Auto Repair Hub"><img src="images/logo.webp" alt="" width="40" height="40"/><span class="layout-brand-name">Auto Repair Hub</span></a>';
-    const logoutBtn = '<button type="button" class="btn btn-secondary layout-logout" data-layout="logout" aria-label="Log out" title="Log out"><span class="material-symbols-outlined" aria-hidden="true">logout</span><span class="layout-logout-label">Log out</span></button>';
+    const logoutBtn = '<button type="button" class="btn btn-secondary layout-logout" data-layout="logout" aria-label="Log out" title="Log out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H5v14h4M13 8l4 4-4 4M9 12h12"/></svg><span class="layout-logout-label">Log out</span></button>';
 
     document.getElementById('sidebarSlot').innerHTML = `<aside class="layout-sidebar" aria-label="Expandable navigation">${brand}<nav aria-label="Main navigation">${nav}</nav>${logoutBtn}</aside>`;
     document.getElementById('headerSlot').innerHTML = `<header class="layout-header"><button type="button" class="btn btn-secondary layout-mobile-toggle" data-layout="drawer" aria-label="Toggle navigation" aria-expanded="false"><span class="material-symbols-outlined" aria-hidden="true">menu</span></button><span class="layout-title">${escapeHTML(links.find(link => link[0] === page)?.[2] || 'Auto Repair Hub')}</span><span id="userBadge">${escapeHTML(user.username)} (${escapeHTML(user.role)})</span></header>`;

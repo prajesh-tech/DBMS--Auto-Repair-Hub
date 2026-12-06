@@ -70,32 +70,42 @@ const API = {
 
     async logout() {
         try {
-            await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+            await fetch('/api/auth/logout', {
+                method: 'POST',
+                headers: { 'X-CSRF-Token': this.getCsrfToken() },
+                credentials: 'same-origin'
+            });
         } catch (e) { }
         this.clearUser();
         window.location.href = 'login.html';
     },
 
     async requireAuth() {
-        if (window.location.pathname.endsWith('login.html')) return;
+        if (window.location.pathname.endsWith('login.html')) return null;
         try {
             const res = await this.get('/api/auth/me');
             if (res && res.user) {
                 this.setUser(res.user);
                 this.applyRoleRestrictions(res.user);
+                return res.user;
             }
-        } catch (err) {
-            if (!window.location.pathname.endsWith('login.html')) {
-                window.location.href = 'login.html';
-            }
+        } catch (err) { }
+        if (!window.location.pathname.endsWith('login.html')) {
+            window.location.href = 'login.html';
         }
+        return null;
     },
 
     async request(endpoint, options = {}, isRetry = false) {
+        const method = (options.method || 'GET').toUpperCase();
         const headers = {
             'Content-Type': 'application/json',
             ...(options.headers || {})
         };
+        if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(method) && !headers['X-CSRF-Token']) {
+            const csrfToken = this.getCsrfToken();
+            if (csrfToken) headers['X-CSRF-Token'] = csrfToken;
+        }
 
         const fetchOptions = {
             ...options,

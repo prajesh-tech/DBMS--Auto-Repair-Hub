@@ -182,7 +182,7 @@ First-login password changes use a Fidelity Modern popup with Inter typography, 
 
 ### Verification
 
-`npm test` uses mocked database calls. For additional real database checks, run `RUN_LOCAL_DB_TESTS=1 node scripts/verify-local-database.js` with loopback database credentials able to create a database. This creates a randomly named disposable test database, verifies migration preservation/idempotence and concurrent refresh rotation/replay, and removes only that test database. It never resets the configured application database.
+`npm test` uses mocked database calls. For additional real database checks, run `npm run test:db` (`RUN_LOCAL_DB_TESTS=1 node scripts/verify-local-database.js`) with loopback database credentials able to create a database. This creates a randomly named disposable test database, verifies migration preservation/idempotence, concurrent refresh rotation/replay, part stock transactions & concurrency, Completed-job locks, and dashboard revenue/trend queries, and removes only that test database. It never resets the configured application database.
 
 Browser checks at 360px, 768px, and 1280px, keyboard interaction, and browser-console CSP violations remain unverified in this environment; no browser dependency was added. See `SECURITY_REMEDIATION.md` for the issue checklist and verification evidence.
 

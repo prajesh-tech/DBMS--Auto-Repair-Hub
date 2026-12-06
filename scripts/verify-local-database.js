@@ -85,6 +85,94 @@ async function verify() {
     assert.equal((await update(1)).status, 200);
     console.log('PASS: real SQL scopes mechanic reads and updates to assigned jobs');
 
+    // Core parts, concurrency, Completed-job lock, and dashboard trend checks
+    const [partRes] = await connection.query(
+      'INSERT INTO Part (part_name, part_number, unit_price, stock_quantity, min_stock_alert) VALUES (?, ?, ?, ?, ?)',
+      ['Test Rotor', 'TST-RTR-01', '25.00', 3, 1]
+    );
+    const partId = partRes.insertId;
+
+    // 1. Add part to open job 2 (initial total_cost = 20.00)
+    const addPart = (qty) => request(app)
+      .post('/api/services/2/parts')
+      .set('Cookie', `${csrf}; ${access}`)
+      .set('X-CSRF-Token', csrfValue)
+      .send({ part_id: partId, quantity: qty });
+
+    assert.equal((await addPart(2)).status, 200);
+    const [[partAfterAdd]] = await connection.query('SELECT stock_quantity FROM Part WHERE part_id = ?', [partId]);
+    assert.equal(partAfterAdd.stock_quantity, 1);
+    const [jpRows] = await connection.query('SELECT job_part_id FROM ServiceJobPart WHERE job_id = 2 AND part_id = ?', [partId]);
+    assert.equal(jpRows.length, 1);
+    const [[jobAfterAdd]] = await connection.query('SELECT total_cost FROM ServiceJob WHERE job_id = 2');
+    assert.equal(Number(jobAfterAdd.total_cost), 70);
+    console.log('PASS: add part decrements stock, inserts ServiceJobPart, increases total_cost');
+
+    // 2. Insufficient stock returns 400 and changes nothing
+    assert.equal((await addPart(2)).status, 400);
+    const [[partAfterFail]] = await connection.query('SELECT stock_quantity FROM Part WHERE part_id = ?', [partId]);
+    assert.equal(partAfterFail.stock_quantity, 1);
+    const [[jobAfterFail]] = await connection.query('SELECT total_cost FROM ServiceJob WHERE job_id = 2');
+    assert.equal(Number(jobAfterFail.total_cost), 70);
+    console.log('PASS: insufficient stock returns 400 and leaves state unchanged');
+
+    // 3. Remove part restores stock, decreases total_cost, deletes row
+    const remRes = await request(app)
+      .delete(`/api/services/2/parts/${jpRows[0].job_part_id}`)
+      .set('Cookie', `${csrf}; ${access}`)
+      .set('X-CSRF-Token', csrfValue);
+    assert.equal(remRes.status, 200);
+    const [[partAfterRem]] = await connection.query('SELECT stock_quantity FROM Part WHERE part_id = ?', [partId]);
+    assert.equal(partAfterRem.stock_quantity, 3);
+    const [[jobAfterRem]] = await connection.query('SELECT total_cost FROM ServiceJob WHERE job_id = 2');
+    assert.equal(Number(jobAfterRem.total_cost), 20);
+    const [jpAfterRem] = await connection.query('SELECT job_part_id FROM ServiceJobPart WHERE job_part_id = ?', [jpRows[0].job_part_id]);
+    assert.equal(jpAfterRem.length, 0);
+    console.log('PASS: remove part restores stock, decreases total_cost, deletes row');
+
+    // 4. Concurrent add of last unit: exactly one succeeds
+    await connection.query('UPDATE Part SET stock_quantity = 1 WHERE part_id = ?', [partId]);
+    const concurrentAdds = await Promise.all([addPart(1), addPart(1)]);
+    assert.deepEqual(concurrentAdds.map(r => r.status).sort(), [200, 400]);
+    const [[partAfterConcurrent]] = await connection.query('SELECT stock_quantity FROM Part WHERE part_id = ?', [partId]);
+    assert.equal(partAfterConcurrent.stock_quantity, 0);
+    console.log('PASS: concurrent add of last unit permits exactly one');
+
+    // 5. Completed job rejects part changes (409)
+    const completeJob2 = await request(app)
+      .put('/api/services/2')
+      .set('Cookie', `${csrf}; ${access}`)
+      .set('X-CSRF-Token', csrfValue)
+      .send({ status: 'Completed' });
+    assert.equal(completeJob2.status, 200);
+    assert.equal((await addPart(1)).status, 409);
+    console.log('PASS: Completed job rejects part modifications with 409');
+
+    // 6. Dashboard revenue breakdown and newest-30-day trend order
+    for (let day = 1; day <= 32; day++) {
+      const dateStr = day <= 30 ? `2026-06-${String(day).padStart(2, '0')}` : `2026-07-${String(day - 30).padStart(2, '0')}`;
+      await connection.query(
+        'INSERT INTO ServiceJob (car_id, employee_id, job_date, description, total_cost, status) VALUES (?, ?, ?, ?, ?, ?)',
+        [1, 1, dateStr, `Trend job ${day}`, '10.00', 'Completed']
+      );
+    }
+    await connection.query(
+      'INSERT INTO ServiceJob (car_id, employee_id, job_date, description, total_cost, status) VALUES (?, ?, ?, ?, ?, ?)',
+      [1, 1, '2026-07-03', 'Cancelled job excluded from stats', '500.00', 'Cancelled']
+    );
+    const statsRes = await request(app)
+      .get('/api/dashboard/stats?timeframe=all')
+      .set('Cookie', `${csrf}; ${access}`);
+    assert.equal(statsRes.status, 200);
+    const { stats, revenueTrends } = statsRes.body;
+    assert.equal(Number(stats.totalRevenue), 375); // 10 (job 1) + 45 (job 2) + 320 (32 trend jobs)
+    assert.equal(Number(stats.partsRevenue), 25);
+    assert.equal(Number(stats.laborRevenue), Number(stats.totalRevenue) - Number(stats.partsRevenue));
+    assert.equal(revenueTrends.length, 30);
+    assert.equal(revenueTrends[0].date, '2026-06-03');
+    assert.equal(revenueTrends[29].date, '2026-07-02');
+    console.log('PASS: dashboard revenue breakdown and newest-30-day trend order');
+
   } finally {
     if (pool) await pool.end();
     await connection.query(`DROP DATABASE IF EXISTS \`${database}\``);

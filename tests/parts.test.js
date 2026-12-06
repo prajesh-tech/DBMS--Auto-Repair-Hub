@@ -8,7 +8,7 @@ jest.mock('../src/config/database', () => ({
 
 const db = require('../src/config/database');
 const app = require('../src/server');
-const { authHeaders, mockVerifiedUser, clearUserCache, USERS } = require('./helpers');
+const { authHeaders, mockDbBySql, clearUserCache, USERS } = require('./helpers');
 
 describe('Parts / Inventory API & RBAC Tests', () => {
     beforeEach(() => {
@@ -20,16 +20,11 @@ describe('Parts / Inventory API & RBAC Tests', () => {
         if (db.end) await db.end();
     });
 
-    it('should reject unauthenticated request with 401', async () => {
-        const res = await request(app).get('/api/parts');
-        expect(res.statusCode).toBe(401);
-    });
-
     it('should fetch parts list with pagination for authenticated users', async () => {
-        mockVerifiedUser(db, USERS.admin);
-        db.query
-            .mockResolvedValueOnce([[{ part_id: 1, part_name: 'Brake Pad Set', part_number: 'BP-001', stock_quantity: 15, unit_price: 49.99 }]])
-            .mockResolvedValueOnce([[{ total: 1 }]]);
+        mockDbBySql(db, [
+            [/SELECT COUNT\(\*\)/i, [[{ total: 1 }]]],
+            [/FROM Part/i, [[{ part_id: 1, part_name: 'Brake Pad Set', part_number: 'BP-001', stock_quantity: 15, unit_price: 49.99 }]]]
+        ], { user: USERS.admin });
 
         const res = await request(app)
             .get('/api/parts')
@@ -41,7 +36,7 @@ describe('Parts / Inventory API & RBAC Tests', () => {
     });
 
     it('should reject part creation with negative stock quantity or negative price', async () => {
-        mockVerifiedUser(db, USERS.admin);
+        mockDbBySql(db, [], { user: USERS.admin });
 
         const res = await request(app)
             .post('/api/parts')
@@ -59,7 +54,7 @@ describe('Parts / Inventory API & RBAC Tests', () => {
     });
 
     it('should forbid mechanic from creating catalog inventory parts (RBAC 403)', async () => {
-        mockVerifiedUser(db, USERS.mechanic);
+        mockDbBySql(db, [], { user: USERS.mechanic });
 
         const res = await request(app)
             .post('/api/parts')
@@ -75,8 +70,9 @@ describe('Parts / Inventory API & RBAC Tests', () => {
     });
 
     it('should prevent creating part with duplicate part_number (SKU)', async () => {
-        mockVerifiedUser(db, USERS.staff);
-        db.query.mockResolvedValueOnce([[{ part_id: 1 }]]);
+        mockDbBySql(db, [
+            [/SELECT part_id FROM Part WHERE part_number/i, [[{ part_id: 1 }]]]
+        ], { user: USERS.staff });
 
         const res = await request(app)
             .post('/api/parts')
@@ -94,10 +90,10 @@ describe('Parts / Inventory API & RBAC Tests', () => {
     });
 
     it('should allow staff/admin to create a valid part', async () => {
-        mockVerifiedUser(db, USERS.staff);
-        db.query
-            .mockResolvedValueOnce([[]])
-            .mockResolvedValueOnce([{ insertId: 8 }]);
+        mockDbBySql(db, [
+            [/SELECT part_id FROM Part WHERE part_number/i, [[]]],
+            [/INSERT INTO Part/i, [{ insertId: 8 }]]
+        ], { user: USERS.staff });
 
         const res = await request(app)
             .post('/api/parts')

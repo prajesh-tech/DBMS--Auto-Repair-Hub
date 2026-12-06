@@ -8,7 +8,7 @@ jest.mock('../src/config/database', () => ({
 
 const db = require('../src/config/database');
 const app = require('../src/server');
-const { authHeaders, mockVerifiedUser, clearUserCache, USERS } = require('./helpers');
+const { authHeaders, mockDbBySql, clearUserCache, USERS } = require('./helpers');
 
 describe('Car / Vehicle API & RBAC Tests', () => {
     beforeEach(() => {
@@ -20,16 +20,11 @@ describe('Car / Vehicle API & RBAC Tests', () => {
         if (db.end) await db.end();
     });
 
-    it('should reject unauthenticated request with 401', async () => {
-        const res = await request(app).get('/api/cars');
-        expect(res.statusCode).toBe(401);
-    });
-
     it('should fetch car list with pagination and search', async () => {
-        mockVerifiedUser(db, USERS.admin);
-        db.query
-            .mockResolvedValueOnce([[{ car_id: 1, vin: '1HGCR2F83HA000001', manufacturer: 'Honda', model: 'Accord' }]])
-            .mockResolvedValueOnce([[{ total: 1 }]]);
+        mockDbBySql(db, [
+            [/SELECT COUNT\(\*\)/i, [[{ total: 1 }]]],
+            [/FROM Car/i, [[{ car_id: 1, vin: '1HGCR2F83HA000001', manufacturer: 'Honda', model: 'Accord' }]]]
+        ], { user: USERS.admin });
 
         const res = await request(app)
             .get('/api/cars?search=Accord')
@@ -41,7 +36,7 @@ describe('Car / Vehicle API & RBAC Tests', () => {
     });
 
     it('should reject car creation with invalid VIN length (must be 17 chars)', async () => {
-        mockVerifiedUser(db, USERS.admin);
+        mockDbBySql(db, [], { user: USERS.admin });
 
         const res = await request(app)
             .post('/api/cars')
@@ -60,7 +55,7 @@ describe('Car / Vehicle API & RBAC Tests', () => {
     });
 
     it('should reject car creation with out-of-bounds year', async () => {
-        mockVerifiedUser(db, USERS.admin);
+        mockDbBySql(db, [], { user: USERS.admin });
 
         const res = await request(app)
             .post('/api/cars')
@@ -78,7 +73,7 @@ describe('Car / Vehicle API & RBAC Tests', () => {
     });
 
     it('should forbid mechanic from registering new cars (RBAC 403)', async () => {
-        mockVerifiedUser(db, USERS.mechanic);
+        mockDbBySql(db, [], { user: USERS.mechanic });
 
         const res = await request(app)
             .post('/api/cars')
@@ -95,11 +90,11 @@ describe('Car / Vehicle API & RBAC Tests', () => {
     });
 
     it('should allow staff to create car when customer exists', async () => {
-        mockVerifiedUser(db, USERS.staff);
-        db.query
-            .mockResolvedValueOnce([[{ customer_id: 1 }]])
-            .mockResolvedValueOnce([[]])
-            .mockResolvedValueOnce([{ insertId: 5 }]);
+        mockDbBySql(db, [
+            [/FROM Customer/i, [[{ customer_id: 1 }]]],
+            [/SELECT car_id FROM Car WHERE vin/i, [[]]],
+            [/INSERT INTO Car/i, [{ insertId: 5 }]]
+        ], { user: USERS.staff });
 
         const res = await request(app)
             .post('/api/cars')

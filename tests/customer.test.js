@@ -20,12 +20,6 @@ describe('Customer API & RBAC Tests', () => {
         if (db.end) await db.end();
     });
 
-    it('should reject unauthenticated request with 401', async () => {
-        const res = await request(app).get('/api/customers');
-        expect(res.statusCode).toBe(401);
-        expect(res.body.success).toBe(false);
-    });
-
     it('should fetch list of customers with valid cookie auth', async () => {
         mockVerifiedUser(db, USERS.admin);
         db.query

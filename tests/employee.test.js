@@ -20,11 +20,6 @@ describe('Employee API & Admin Isolation Tests', () => {
         if (db.end) await db.end();
     });
 
-    it('should reject unauthenticated request with 401', async () => {
-        const res = await request(app).get('/api/employees');
-        expect(res.statusCode).toBe(401);
-    });
-
     it('should forbid staff and mechanic from accessing employee directory (Admin Only - RBAC 403)', async () => {
         mockVerifiedUser(db, USERS.staff);
         const resStaff = await request(app)

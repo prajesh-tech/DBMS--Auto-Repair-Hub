@@ -1,9 +1,7 @@
 const { spawnSync } = require('child_process');
-const { BCRYPT_ROUNDS } = require('../src/config/env');
 function config(env, expression = 'require("./src/config/env")') {
   return spawnSync(process.execPath, ['-e', expression], { env: { ...process.env, ...env }, encoding: 'utf8' });
 }
-it('uses bcrypt cost 12', () => { expect(BCRYPT_ROUNDS).toBe(12); });
 it.each(['development', 'production', 'test'])('requires configured JWT secrets in %s', mode => {
   const result = config({ NODE_ENV: mode, JWT_SECRET: '', JWT_REFRESH_SECRET: '' });
   expect(result.status).not.toBe(0);

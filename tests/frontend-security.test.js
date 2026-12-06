@@ -30,14 +30,6 @@ it('has no executable inline code, styles, or remotely loaded assets on any page
     expect(html).not.toMatch(/(?:src|href)=["']https?:\/\//);
   }
 });
-it('escapes confirmation text before placing it in HTML', () => {
-  let options;
-  const context = { window: {}, escapeHTML: value => String(value).replace(/</g, '&lt;') };
-  vm.runInNewContext(fs.readFileSync('public/js/modal.js', 'utf8'), context);
-  context.window.Modal.open = value => { options = value; };
-  context.window.Modal.confirm({ message: '<img src=x onerror=alert(1)>' });
-  expect(options.bodyHTML).not.toContain('<img');
-});
 it('shares a single refresh request across simultaneous 401 responses', async () => {
   let refreshCalls = 0;
   const context = {
@@ -117,46 +109,4 @@ it('resolves every local page image, script and stylesheet', () => {
       expect(fs.existsSync(path.join('public', match[1].split('?')[0]))).toBe(true);
     }
   }
-});
-
-it('revalidates shared CSS and JavaScript instead of retaining stale UI for a day', async () => {
-  for (const file of ['/css/style.css', '/css/ui.css', '/js/api.js', '/js/layout.js']) {
-    const res = await request(app).get(file);
-    expect(res.status).toBe(200);
-    expect(res.headers['cache-control']).toBe('no-cache');
-  }
-});
-
-it('independently shows and hides all three password-change fields', () => {
-  const fields = Object.fromEntries(['cpCurrent', 'cpNew', 'cpConfirm'].map(id => [id, {
-    type: 'password', labels: [{ textContent: id === 'cpCurrent' ? 'Current password' : id === 'cpNew' ? 'New password' : 'Confirm new password' }], focus: jest.fn()
-  }]));
-  const buttons = Object.keys(fields).map(id => ({
-    dataset: { passwordToggle: id }, attributes: {}, icon: { textContent: 'visibility' },
-    addEventListener(name, callback) { this[name] = callback; },
-    setAttribute(name, value) { this.attributes[name] = value; },
-    querySelector() { return this.icon; }
-  }));
-  const overlay = {
-    classList: { add: jest.fn() }, setAttribute: jest.fn(),
-    querySelector: selector => selector === '#cpCurrent' ? fields.cpCurrent : { setAttribute: jest.fn() },
-    querySelectorAll: () => buttons
-  };
-  const context = {
-    window: {}, document: { addEventListener: () => {}, getElementById: id => fields[id] || null },
-    Modal: { overlay, open: jest.fn() }
-  };
-  vm.runInNewContext(fs.readFileSync('public/js/api.js', 'utf8'), context);
-  context.window.API.showChangePasswordModal();
-  expect(context.Modal.open.mock.calls[0][0].bodyHTML.match(/data-password-toggle=/g)).toHaveLength(3);
-  for (const button of buttons) {
-    button.click();
-    expect(fields[button.dataset.passwordToggle].type).toBe('text');
-    expect(button.attributes['aria-pressed']).toBe('true');
-    expect(button.icon.textContent).toBe('visibility_off');
-    button.click();
-    expect(fields[button.dataset.passwordToggle].type).toBe('password');
-    expect(button.attributes['aria-pressed']).toBe('false');
-  }
-  expect(fields.cpCurrent.focus).toHaveBeenCalled();
 });

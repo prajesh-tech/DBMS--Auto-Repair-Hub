@@ -72,7 +72,7 @@ it.each(['currentPassword', 'newPassword'])('rejects oversized %s', async field 
     .send({ currentPassword: 'CurrentPass123!', newPassword: 'NextPass123!', [field]: 'é'.repeat(37) });
   expect(res.status).toBe(400);
 });
-it.each(['/api/services?limit=1000', '/api/services?status=Cancelled', '/api/services?search[x]=1', '/api/cars?sort=arbitrary', '/api/dashboard/stats?timeframe=arbitrary'])(
+it.each(['/api/services?limit=1000', '/api/services?status=InvalidStatus', '/api/services?search[x]=1', '/api/cars?sort=arbitrary', '/api/dashboard/stats?timeframe=arbitrary'])(
   'validates query parameters on %s', async url => {
     mockVerifiedUser(db, USERS.admin);
     expect((await request(app).get(url).set(authHeaders(USERS.admin))).status).toBe(400);
@@ -112,10 +112,31 @@ it('allows safe staff technician choices without salary data', async () => {
   mockVerifiedUser(db, USERS.mechanic);
   expect((await request(app).get('/api/services/technicians').set(authHeaders(USERS.mechanic))).status).toBe(403);
 });
-it('backs off repeatedly failing usernames independent of casing', () => {
+it('backs off repeatedly failing usernames independent of casing and isolates by IP', () => {
   const lockout = require('../src/middleware/loginLockout');
-  for (let attempt = 0; attempt < lockout.MAX_FAILURES; attempt++) lockout.recordFailure('Lockout_Test');
-  expect(lockout.isLocked('lockout_test').locked).toBe(true);
-  lockout.clearFailures('LOCKOUT_TEST');
-  expect(lockout.isLocked('Lockout_Test').locked).toBe(false);
+  for (let attempt = 0; attempt < lockout.MAX_FAILURES; attempt++) lockout.recordFailure('Lockout_Test', '10.0.0.1');
+  expect(lockout.isLocked('lockout_test', '10.0.0.1').locked).toBe(true);
+  expect(lockout.isLocked('lockout_test', '10.0.0.2').locked).toBe(false);
+  lockout.clearFailures('LOCKOUT_TEST', '10.0.0.1');
+  expect(lockout.isLocked('Lockout_Test', '10.0.0.1').locked).toBe(false);
+});
+it('expires login lockout after the backoff period', () => {
+  const lockout = require('../src/middleware/loginLockout');
+  const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+  try {
+    for (let attempt = 0; attempt < lockout.MAX_FAILURES; attempt++) lockout.recordFailure('Expiry_Test', '10.0.0.3');
+    expect(lockout.isLocked('Expiry_Test', '10.0.0.3').locked).toBe(true);
+    nowSpy.mockReturnValue(1_000_000 + lockout.BASE_LOCK_MS + 1);
+    expect(lockout.isLocked('Expiry_Test', '10.0.0.3').locked).toBe(false);
+  } finally {
+    nowSpy.mockRestore();
+    lockout.clearFailures('Expiry_Test', '10.0.0.3');
+  }
+});
+it('stops distributed attacks via per-username global ceiling across IPs', () => {
+  const lockout = require('../src/middleware/loginLockout');
+  for (let i = 0; i < lockout.GLOBAL_MAX_FAILURES; i++) {
+    lockout.recordFailure('Global_Ceiling_Test', `10.1.0.${i}`);
+  }
+  expect(lockout.isLocked('global_ceiling_test', '10.9.9.9').locked).toBe(true);
 });

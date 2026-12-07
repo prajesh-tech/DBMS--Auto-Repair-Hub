@@ -1,4 +1,27 @@
 window.Layout = {
+  isCollapsed() {
+    return document.documentElement.getAttribute('data-sidebar') === 'collapsed';
+  },
+
+  toggleSidebar() {
+    const collapsed = !this.isCollapsed();
+    document.documentElement.setAttribute('data-sidebar', collapsed ? 'collapsed' : 'expanded');
+    try { localStorage.setItem('sidebar', collapsed ? 'collapsed' : 'expanded'); } catch (e) { }
+    this.updateSidebarToggle();
+  },
+
+  updateSidebarToggle() {
+    const collapsed = this.isCollapsed();
+    document.querySelectorAll('[data-layout="sidebar"]').forEach(button => {
+      const icon = button.querySelector('.material-symbols-outlined');
+      if (icon) icon.textContent = collapsed ? 'chevron_right' : 'chevron_left';
+      const label = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+      button.setAttribute('aria-label', label);
+      button.setAttribute('title', label);
+      button.setAttribute('aria-expanded', String(!collapsed));
+    });
+  },
+
   render(user) {
     const page = location.pathname.split('/').pop() || 'index.html';
     const links = [
@@ -19,10 +42,20 @@ window.Layout = {
     const logoutBtn = '<button type="button" class="btn btn-secondary layout-logout" data-layout="logout" aria-label="Log out" title="Log out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H5v14h4M13 8l4 4-4 4M9 12h12"/></svg><span class="layout-logout-label">Log out</span></button>';
 
     document.getElementById('sidebarSlot').innerHTML = `<aside class="layout-sidebar" aria-label="Expandable navigation">${brand}<nav aria-label="Main navigation">${nav}</nav>${logoutBtn}</aside>`;
-    document.getElementById('headerSlot').innerHTML = `<header class="layout-header"><button type="button" class="btn btn-secondary layout-mobile-toggle" data-layout="drawer" aria-label="Toggle navigation" aria-expanded="false"><span class="material-symbols-outlined" aria-hidden="true">menu</span></button><span class="layout-title">${escapeHTML(links.find(link => link[0] === page)?.[2] || 'Auto Repair Hub')}</span><button type="button" class="btn btn-secondary theme-toggle-btn" data-layout="theme" aria-label="Switch theme"><span class="material-symbols-outlined" aria-hidden="true">dark_mode</span></button><span id="userBadge">${escapeHTML(user.username)} (${escapeHTML(user.role)})</span></header>`;
+    const pageLabel = links.find(link => link[0] === page)?.[2] || 'Auto Repair Hub';
+    const roleLabel = { admin: 'Administrator', staff: 'Staff', mechanic: 'Mechanic' }[user.role] || user.role;
+    const initial = escapeHTML(String(user.username || '?').trim().charAt(0).toUpperCase() || '?');
+    document.getElementById('headerSlot').innerHTML = `<header class="layout-header"><button type="button" class="btn btn-secondary layout-mobile-toggle" data-layout="drawer" aria-label="Toggle navigation" aria-expanded="false"><span class="material-symbols-outlined" aria-hidden="true">menu</span></button><button type="button" class="btn btn-secondary layout-sidebar-toggle" data-layout="sidebar" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button><div class="layout-heading"><span class="layout-crumb">Auto Repair Hub</span><span class="layout-title">${escapeHTML(pageLabel)}</span></div><span class="layout-spacer"></span><button type="button" class="btn btn-secondary theme-toggle-btn" data-layout="theme" aria-label="Switch theme"><span class="material-symbols-outlined" aria-hidden="true">dark_mode</span></button><div id="userBadge" class="user-chip" title="${escapeHTML(user.username)} (${escapeHTML(roleLabel)})"><span class="user-avatar" aria-hidden="true">${initial}</span><span class="user-meta"><span class="user-name">${escapeHTML(user.username)}</span><span class="user-role">${escapeHTML(roleLabel)}</span></span></div></header>`;
 
     const search = document.getElementById('pageSearch');
-    if (search) document.querySelector('.layout-header').insertBefore(search.content.cloneNode(true), document.getElementById('userBadge'));
+    if (search) {
+      const field = document.createElement('label');
+      field.className = 'layout-search';
+      field.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">search</span>';
+      field.appendChild(search.content.cloneNode(true));
+      document.querySelector('.layout-header').insertBefore(field, document.querySelector('.layout-header .theme-toggle-btn'));
+    }
+    this.updateSidebarToggle();
 
     const slot = document.getElementById('drawerSlot');
     if (slot) slot.innerHTML = `<div id="mobileDrawer" class="layout-drawer hidden"><nav aria-label="Mobile navigation">${nav}</nav>${logoutBtn}</div>`;
@@ -46,6 +79,7 @@ window.Layout = {
         if (!button) return;
         if (button.dataset.layout === 'logout') API.logout();
         if (button.dataset.layout === 'theme') API.toggleTheme();
+        if (button.dataset.layout === 'sidebar') Layout.toggleSidebar();
         if (button.dataset.layout === 'drawer') {
           const drawer = document.getElementById('mobileDrawer');
           if (drawer) {

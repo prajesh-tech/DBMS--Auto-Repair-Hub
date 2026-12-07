@@ -16,49 +16,53 @@
     <link rel="stylesheet" href="css/ui.css?v=ui-shell-3"/>
 </head>
 <body data-page="login" class="text-on-surface min-h-screen antialiased">
-<main class="w-full min-h-screen flex items-center justify-center p-space-md tablet:p-space-lg">
+<main class="login-shell">
     <button type="button" id="themeToggleBtn" class="btn btn-secondary theme-toggle-btn theme-toggle-floating" aria-label="Switch theme"><span class="material-symbols-outlined" aria-hidden="true">dark_mode</span></button>
-    <div class="w-full max-w-md mx-auto">
-        <!-- Frosted Glass Form Panel -->
-        <div class="glass-panel p-space-lg flex flex-col gap-space-lg">
-            <!-- Brand Crest & Header -->
-            <div class="flex flex-col items-center text-center gap-space-xs">
-                <div class="w-20 h-20 rounded-lg overflow-hidden bg-surface-container-lowest flex items-center justify-center p-space-xs border border-outline-variant">
-                    <img alt="Auto Repair Hub Crest" class="w-full h-full object-contain" src="images/logo.webp"/>
+
+    <section class="login-hero" aria-label="About Auto Repair Hub">
+        <span class="login-eyebrow">Fleet Diagnostics &amp; Operations</span>
+        <h2 class="login-headline">Your whole workshop,<br/>one calm dashboard.</h2>
+        <p class="login-lead">Track service jobs, stock and invoices without juggling spreadsheets.</p>
+        <ul class="login-points">
+            <li><span class="material-symbols-outlined" aria-hidden="true">build_circle</span><span><strong>Service jobs</strong> from intake to PDF invoice</span></li>
+            <li><span class="material-symbols-outlined" aria-hidden="true">inventory_2</span><span><strong>Live parts stock</strong> that updates with every job</span></li>
+            <li><span class="material-symbols-outlined" aria-hidden="true">security</span><span><strong>Role-based access</strong> for admins, staff and mechanics</span></li>
+        </ul>
+    </section>
+
+    <section class="login-card glass-panel" aria-labelledby="loginTitle">
+        <div class="login-brand">
+            <div class="login-logo"><img alt="Auto Repair Hub crest" src="images/logo.webp"/></div>
+            <h1 id="loginTitle" class="login-title">Welcome back</h1>
+            <p class="login-subtitle">Sign in to Auto Repair Hub</p>
+        </div>
+
+        <form class="login-form" id="authForm">
+            <div class="login-group">
+                <label for="userField" class="type-label text-on-surface">Work email or username</label>
+                <div class="login-field">
+                    <span class="material-symbols-outlined login-field-icon" aria-hidden="true">alternate_email</span>
+                    <input id="userField" placeholder="e.g. admin or m.vance@hub.com" required type="text" autocomplete="username" autofocus/>
                 </div>
-                <h1 class="page-title mt-space-sm">Auto Repair Hub</h1>
-                <p class="type-body-md text-on-surface-variant">Fleet Diagnostics &amp; Operations Portal</p>
             </div>
 
-            <!-- Authentication Form -->
-            <form class="flex flex-col gap-space-md" id="authForm">
-                <div class="flex flex-col gap-space-xs">
-                    <label for="userField" class="type-label text-on-surface">Work Email / Username</label>
-                    <div class="relative flex items-center">
-                        <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-[20px] pointer-events-none" aria-hidden="true">alternate_email</span>
-                        <input class="w-full pl-10 pr-4" id="userField" placeholder="e.g. admin or m.vance@hub.com" required type="text" autocomplete="username" autofocus/>
-                    </div>
+            <div class="login-group">
+                <label for="passwordField" class="type-label text-on-surface">Password</label>
+                <div class="login-field">
+                    <span class="material-symbols-outlined login-field-icon" aria-hidden="true">lock</span>
+                    <input class="has-toggle" id="passwordField" placeholder="Enter your password" required type="password" autocomplete="current-password"/>
+                    <button aria-label="Toggle password visibility" class="login-toggle" id="togglePasswordBtn" type="button">
+                        <span class="material-symbols-outlined" id="eyeIcon" aria-hidden="true">visibility</span>
+                    </button>
                 </div>
+            </div>
 
-                <div class="flex flex-col gap-space-xs">
-                    <label for="passwordField" class="type-label text-on-surface">Password</label>
-                    <div class="password-change-input flex items-center">
-                        <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-[20px] pointer-events-none" aria-hidden="true">lock</span>
-                        <input class="w-full pl-10 pr-12" id="passwordField" placeholder="Enter password" required type="password" autocomplete="current-password"/>
-                        <button aria-label="Toggle password visibility" class="password-visibility" id="togglePasswordBtn" type="button">
-                            <span class="material-symbols-outlined text-[20px]" id="eyeIcon" aria-hidden="true">visibility</span>
-                        </button>
-                    </div>
-                </div>
-
-                <button class="btn w-full mt-space-xs" id="submitBtn" type="submit">
-                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">key</span>
-                    <span id="btnText">Sign In to Hub</span>
-                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
-                </button>
-            </form>
-        </div>
-    </div>
+            <button class="btn login-submit" id="submitBtn" type="submit">
+                <span id="btnText">Sign in</span>
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+            </button>
+        </form>
+    </section>
 </main>
 
 <script src="js/common.js?v=ui-shell-3"></script>

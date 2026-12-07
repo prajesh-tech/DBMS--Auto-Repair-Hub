@@ -7,4 +7,7 @@
   } catch (e) { }
   document.documentElement.setAttribute('data-theme', theme);
   document.documentElement.classList.toggle('dark', theme === 'dark');
+  try {
+    document.documentElement.setAttribute('data-sidebar', localStorage.getItem('sidebar') === 'collapsed' ? 'collapsed' : 'expanded');
+  } catch (e) { document.documentElement.setAttribute('data-sidebar', 'expanded'); }
 })();

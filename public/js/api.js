@@ -182,8 +182,8 @@ const API = {
 
         // Update User Badge in Navbar
         const badge = typeof document.getElementById === 'function' ? document.getElementById('userBadge') : null;
-        if (badge) {
-            const roleLabels = { admin: '👑 Admin', staff: '💼 Staff', mechanic: '👨‍🔧 Mechanic' };
+        if (badge && !badge.querySelector('.user-name')) {
+            const roleLabels = { admin: 'Admin', staff: 'Staff', mechanic: 'Mechanic' };
             badge.innerText = `${roleLabels[role] || role} (${currentUser.username})`;
         }
 

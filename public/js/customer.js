@@ -107,9 +107,6 @@ async function loadCustomers(page = 1) {
                             </div>
                             <div class="flex flex-col min-w-0">
                                 <span class="font-medium text-on-surface truncate">${escapeHTML(c.name)}</span>
-                                <span class="type-caption text-secondary flex items-center gap-1">
-                                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span> Verified Client
-                                </span>
                             </div>
                         </div>
                     </td>

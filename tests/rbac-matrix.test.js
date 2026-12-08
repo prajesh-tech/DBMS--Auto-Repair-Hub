@@ -46,6 +46,10 @@ const PROTECTED_ROUTES = [
   ['put', '/api/services/1', ['admin', 'staff', 'mechanic']],
   ['delete', '/api/services/1', ['admin', 'staff']],
   ['get', '/api/auth/me', ['admin', 'staff', 'mechanic']],
+  ['get', '/api/auth/users', ['admin']],
+  ['put', '/api/auth/users/2', ['admin']],
+  ['delete', '/api/auth/users/2', ['admin']],
+  ['post', '/api/auth/users/2/reset-password', ['admin']],
   ['post', '/api/auth/change-password', ['admin', 'staff', 'mechanic']],
   ['post', '/api/auth/register', ['admin']],
   ['put', '/api/auth/users/1/employee', ['admin']]

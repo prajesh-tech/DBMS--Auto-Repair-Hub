@@ -13,7 +13,8 @@ jest.mock('../src/config/database', () => {
 
 const db = require('../src/config/database');
 const app = require('../src/server');
-const { JWT_SECRET, JWT_REFRESH_SECRET, BCRYPT_ROUNDS } = require('../src/config/env');
+const { JWT_SECRET, JWT_REFRESH_SECRET, BCRYPT_ROUNDS, DEFAULT_ADMIN_PASSWORD } = require('../src/config/env');
+const { requirePasswordChanged } = require('../src/middleware/authMiddleware');
 const { authHeaders, mockVerifiedUser, USERS, CSRF_TOKEN, clearUserCache } = require('./helpers');
 
 describe('Authentication & Security API Tests', () => {
@@ -158,8 +159,11 @@ describe('Authentication & Security API Tests', () => {
             expect(res.statusCode).toBe(403);
         });
 
-        it('should reject registration with weak password', async () => {
+        it('should ignore password in request body and assign default temporary password with must_change_password', async () => {
             mockVerifiedUser(db, USERS.admin);
+            db.query
+                .mockResolvedValueOnce([[]])
+                .mockResolvedValueOnce([{ insertId: 5 }]);
 
             const res = await request(app)
                 .post('/api/auth/register')
@@ -170,8 +174,13 @@ describe('Authentication & Security API Tests', () => {
                     role: 'staff'
                 });
 
-            expect(res.statusCode).toBe(400);
-            expect(res.body.errors).toBeDefined();
+            expect(res.statusCode).toBe(201);
+            expect(res.body.user.must_change_password).toBe(true);
+            expect(JSON.stringify(res.body)).not.toContain(DEFAULT_ADMIN_PASSWORD);
+            const insertCall = db.query.mock.calls.find(c => /INSERT INTO User/i.test(c[0]));
+            expect(insertCall).toBeDefined();
+            const storedHash = insertCall[1][1];
+            expect(await bcrypt.compare(DEFAULT_ADMIN_PASSWORD, storedHash)).toBe(true);
         });
 
         it('should reject invalid role (including customer)', async () => {
@@ -348,6 +357,155 @@ describe('Authentication & Security API Tests', () => {
 
             expect(res.statusCode).toBe(200);
             expect(res.body.user.must_change_password).toBe(false);
+            expect(res.body.user.mustChangePassword).toBe(false);
+        });
+
+        it('should reject wrong current password', async () => {
+            mockVerifiedUser(db, { ...USERS.admin, must_change_password: true });
+            db.query.mockResolvedValueOnce([[{
+                user_id: 1,
+                username: 'admin',
+                password_hash: passwordHash,
+                role: 'admin',
+                must_change_password: 1
+            }]]);
+
+            const res = await request(app)
+                .post('/api/auth/change-password')
+                .set(authHeaders(USERS.admin, { mutating: true }))
+                .send({ currentPassword: 'WrongPassword1!', newPassword: 'NewSecurePass123!' });
+
+            expect(res.statusCode).toBe(401);
+        });
+
+        it('should reject reusing the current password', async () => {
+            mockVerifiedUser(db, { ...USERS.admin, must_change_password: true });
+
+            const res = await request(app)
+                .post('/api/auth/change-password')
+                .set(authHeaders(USERS.admin, { mutating: true }))
+                .send({ currentPassword: adminPassword, newPassword: adminPassword });
+
+            expect(res.statusCode).toBe(400);
+        });
+
+        it('should reject setting the default temporary password as the new password', async () => {
+            mockVerifiedUser(db, { ...USERS.admin, must_change_password: true });
+
+            const res = await request(app)
+                .post('/api/auth/change-password')
+                .set(authHeaders(USERS.admin, { mutating: true }))
+                .send({ currentPassword: adminPassword, newPassword: DEFAULT_ADMIN_PASSWORD });
+
+            expect(res.statusCode).toBe(400);
+        });
+    });
+
+    describe('requirePasswordChanged & admin reset-password', () => {
+        it('blocks protected route with 403 PASSWORD_CHANGE_REQUIRED while flagged and allows /api/auth/me', async () => {
+            mockVerifiedUser(db, { ...USERS.admin, must_change_password: true });
+            const blocked = await request(app).get('/api/customers').set(authHeaders(USERS.admin));
+            expect(blocked.status).toBe(403);
+            expect(blocked.body.code).toBe('PASSWORD_CHANGE_REQUIRED');
+
+            mockVerifiedUser(db, { ...USERS.admin, must_change_password: true });
+            const me = await request(app).get('/api/auth/me').set(authHeaders(USERS.admin));
+            expect(me.status).toBe(200);
+            expect(me.body.user.mustChangePassword).toBe(true);
+        });
+
+        it('requirePasswordChanged unit check blocks flagged requests and passes unflagged', () => {
+            const next = jest.fn();
+            const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+            requirePasswordChanged({ user: { must_change_password: true }, originalUrl: '/api/parts' }, res, next);
+            expect(res.status).toHaveBeenCalledWith(403);
+            expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'PASSWORD_CHANGE_REQUIRED' }));
+            expect(next).not.toHaveBeenCalled();
+
+            requirePasswordChanged({ user: { must_change_password: false }, originalUrl: '/api/parts' }, res, next);
+            expect(next).toHaveBeenCalledTimes(1);
+        });
+
+        it('POST /api/auth/users/:id/reset-password rejects non-admin (403) and self-reset (400)', async () => {
+            mockVerifiedUser(db, USERS.staff);
+            const forbidden = await request(app)
+                .post('/api/auth/users/2/reset-password')
+                .set(authHeaders(USERS.staff, { mutating: true }));
+            expect(forbidden.status).toBe(403);
+
+            mockVerifiedUser(db, USERS.admin);
+            const selfReset = await request(app)
+                .post(`/api/auth/users/${USERS.admin.id}/reset-password`)
+                .set(authHeaders(USERS.admin, { mutating: true }));
+            expect(selfReset.status).toBe(400);
+        });
+
+        it('POST /api/auth/users/:id/reset-password sets flag, deletes refresh tokens, and logs [AUDIT]', async () => {
+            mockVerifiedUser(db, USERS.admin);
+            db.query
+                .mockResolvedValueOnce([[{ user_id: 2, username: 'staff1' }]])
+                .mockResolvedValueOnce([{ affectedRows: 1 }])
+                .mockResolvedValueOnce([{ affectedRows: 2 }]);
+            const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+            const res = await request(app)
+                .post('/api/auth/users/2/reset-password')
+                .set(authHeaders(USERS.admin, { mutating: true }));
+
+            expect(res.status).toBe(200);
+            expect(db.query).toHaveBeenCalledWith(
+                expect.stringMatching(/UPDATE User SET password_hash = \?, must_change_password = TRUE/i),
+                expect.arrayContaining([2])
+            );
+            expect(db.query).toHaveBeenCalledWith(
+                expect.stringMatching(/DELETE FROM RefreshToken WHERE user_id = \?/i),
+                [2]
+            );
+            expect(warnSpy).toHaveBeenCalledWith(expect.stringMatching(/\[AUDIT\].*staff1/i));
+            warnSpy.mockRestore();
+        });
+
+        it('PUT /api/auth/users/:id updates role/employee and rejects self-demotion (400)', async () => {
+            mockVerifiedUser(db, USERS.admin);
+            db.query.mockResolvedValueOnce([[{ user_id: 1, username: 'admin', role: 'admin', employee_id: null }]]);
+            const selfDemote = await request(app)
+                .put(`/api/auth/users/${USERS.admin.id}`)
+                .set(authHeaders(USERS.admin, { mutating: true }))
+                .send({ role: 'staff' });
+            expect(selfDemote.status).toBe(400);
+
+            mockVerifiedUser(db, USERS.admin);
+            db.query
+                .mockResolvedValueOnce([[{ user_id: 2, username: 'staff1', role: 'staff', employee_id: null }]])
+                .mockResolvedValueOnce([[{ employee_id: 3 }]])
+                .mockResolvedValueOnce([{ affectedRows: 1 }]);
+            const ok = await request(app)
+                .put('/api/auth/users/2')
+                .set(authHeaders(USERS.admin, { mutating: true }))
+                .send({ username: 'mech1', role: 'mechanic', employee_id: 3 });
+            expect(ok.status).toBe(200);
+            expect(ok.body.user).toEqual({ user_id: 2, username: 'mech1', role: 'mechanic', employee_id: 3 });
+        });
+
+        it('DELETE /api/auth/users/:id rejects self-delete (400) and deletes user + tokens with [AUDIT]', async () => {
+            mockVerifiedUser(db, USERS.admin);
+            const selfDel = await request(app)
+                .delete(`/api/auth/users/${USERS.admin.id}`)
+                .set(authHeaders(USERS.admin, { mutating: true }));
+            expect(selfDel.status).toBe(400);
+
+            mockVerifiedUser(db, USERS.admin);
+            db.query
+                .mockResolvedValueOnce([[{ user_id: 2, username: 'staff1' }]])
+                .mockResolvedValueOnce([{ affectedRows: 1 }])
+                .mockResolvedValueOnce([{ affectedRows: 1 }]);
+            const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+            const ok = await request(app)
+                .delete('/api/auth/users/2')
+                .set(authHeaders(USERS.admin, { mutating: true }));
+            expect(ok.status).toBe(200);
+            expect(warnSpy).toHaveBeenCalledWith(expect.stringMatching(/\[AUDIT\].*staff1.*deleted/i));
+            warnSpy.mockRestore();
         });
     });
     it('blocks protected APIs until a required password change completes', async () => {

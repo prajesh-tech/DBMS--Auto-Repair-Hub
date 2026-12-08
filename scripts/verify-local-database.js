@@ -24,7 +24,6 @@ async function verify() {
       .replace(/^    must_change_password BOOLEAN[^\n]*\n/m, '')
       .replace(/-- 1b\. Refresh tokens[\s\S]*?-- 2\. Customers Table/, '-- 2. Customers Table')
       .replace(/^ALTER TABLE User[^\n]*\n/m, '');
-    schema = schema.slice(0, schema.indexOf('-- Seed Data:'));
     await connection.query(schema);
     // Minimal fixtures belong only to this disposable database; do not depend on demo seeds.
     await connection.query('INSERT INTO Customer (name, phone) VALUES (?, ?)', ['Migration Fixture', '555-0100']);
@@ -46,11 +45,54 @@ async function verify() {
     process.env.NODE_ENV = 'test';
     const app = require('../src/server');
     pool = require('../src/config/database');
+    const { ensureInitialAdmin } = require('../src/config/bootstrapAdmin');
+
+    // Empty-database first-run admin bootstrap, forced password change, staff creation, and password reset
+    await connection.query('DELETE FROM User');
+    const bootstrapRes = await ensureInitialAdmin(pool);
+    assert.equal(bootstrapRes.created, true);
+    const bootstrapCsrfRes = await request(app).get('/login.html');
+    const csrf = bootstrapCsrfRes.headers['set-cookie'].find(cookie => cookie.startsWith('csrf_token=')).split(';')[0];
+    const csrfValue = csrf.slice('csrf_token='.length);
+    const adminLogin = await request(app).post('/api/auth/login').set('Cookie', csrf).set('X-CSRF-Token', csrfValue)
+      .send({ username: 'admin', password: config.DEFAULT_ADMIN_PASSWORD });
+    assert.equal(adminLogin.status, 200);
+    assert.equal(adminLogin.body.user.mustChangePassword, true);
+    const initialAdminCookie = adminLogin.headers['set-cookie'].find(c => c.startsWith('access_token=')).split(';')[0];
+    const blockedRes = await request(app).get('/api/customers').set('Cookie', `${csrf}; ${initialAdminCookie}`);
+    assert.equal(blockedRes.status, 403);
+    assert.equal(blockedRes.body.code, 'PASSWORD_CHANGE_REQUIRED');
+
+    const newAdminPass = `${crypto.randomUUID()}Aa1!`;
+    const adminChange = await request(app).post('/api/auth/change-password')
+      .set('Cookie', `${csrf}; ${initialAdminCookie}`).set('X-CSRF-Token', csrfValue)
+      .send({ currentPassword: config.DEFAULT_ADMIN_PASSWORD, newPassword: newAdminPass });
+    assert.equal(adminChange.status, 200);
+    const freshAdminCookie = adminChange.headers['set-cookie'].find(c => c.startsWith('access_token=')).split(';')[0];
+    assert.equal((await request(app).get('/api/customers').set('Cookie', `${csrf}; ${freshAdminCookie}`)).status, 200);
+
+    const createStaff = await request(app).post('/api/auth/register')
+      .set('Cookie', `${csrf}; ${freshAdminCookie}`).set('X-CSRF-Token', csrfValue)
+      .send({ username: 'staff_e2e', role: 'staff' });
+    assert.equal(createStaff.status, 201);
+    const staffId = createStaff.body.userId;
+    const staffLogin = await request(app).post('/api/auth/login').set('Cookie', csrf).set('X-CSRF-Token', csrfValue)
+      .send({ username: 'staff_e2e', password: config.DEFAULT_ADMIN_PASSWORD });
+    assert.equal(staffLogin.status, 200);
+    assert.equal(staffLogin.body.user.mustChangePassword, true);
+    const staffCookie = staffLogin.headers['set-cookie'].find(c => c.startsWith('access_token=')).split(';')[0];
+    assert.equal((await request(app).get('/api/customers').set('Cookie', `${csrf}; ${staffCookie}`)).status, 403);
+
+    const resetStaff = await request(app).post(`/api/auth/users/${staffId}/reset-password`)
+      .set('Cookie', `${csrf}; ${freshAdminCookie}`).set('X-CSRF-Token', csrfValue);
+    assert.equal(resetStaff.status, 200);
+    const [[staffAfterReset]] = await connection.query('SELECT must_change_password FROM User WHERE user_id = ?', [staffId]);
+    assert.equal(staffAfterReset.must_change_password, 1);
+    console.log('PASS: empty-DB admin bootstrap, forced password change, staff create, and reset');
+
+    await connection.query('DELETE FROM RefreshToken');
     const password = `${crypto.randomUUID()}Aa1!`;
     await connection.query('INSERT INTO User (username, password_hash, role, must_change_password) VALUES (?, ?, ?, FALSE)', ['rotation_test', await bcrypt.hash(password, 12), 'admin']);
-    const bootstrap = await request(app).get('/login.html');
-    const csrf = bootstrap.headers['set-cookie'].find(cookie => cookie.startsWith('csrf_token=')).split(';')[0];
-    const csrfValue = csrf.slice('csrf_token='.length);
     const login = await request(app).post('/api/auth/login').set('Cookie', csrf).set('X-CSRF-Token', csrfValue).send({ username: 'rotation_test', password });
     assert.equal(login.status, 200);
     const refresh = login.headers['set-cookie'].find(cookie => cookie.startsWith('refresh_token=')).split(';')[0];

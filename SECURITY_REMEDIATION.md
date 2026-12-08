@@ -16,7 +16,7 @@ All four implementation phases are delivered. Browser-dependent acceptance check
 | Issue | Status | Implemented behavior / remaining verification | Evidence |
 | --- | --- | --- | --- |
 | 1.1 | Fixed | Admin-only registration and allowed roles | [src/routes/authRoutes.js:14](src/routes/authRoutes.js#L14); [src/config/env.js:63](src/config/env.js#L63) |
-| 1.2 | Fixed | No login presets/password hints; password whitespace preserved; mandatory change enforced | [public/js/login.js:35](public/js/login.js#L35); [src/middleware/authMiddleware.js:63](src/middleware/authMiddleware.js#L63); [database/seed.js:8](database/seed.js#L8) |
+| 1.2 | Fixed | No login presets/password hints; password whitespace preserved; mandatory change enforced | [public/js/login.js:35](public/js/login.js#L35); [src/middleware/authMiddleware.js:63](src/middleware/authMiddleware.js#L63) |
 | 1.3 | Fixed | Required environment secrets, explicit secure-cookie flag, origins and proxy configuration | [src/config/env.js:20](src/config/env.js#L20); [src/server.js:44](src/server.js#L44); [.env.example:12](.env.example#L12) |
 | 1.4 | Fixed | Durable, transactional refresh rotation/replay revocation and current user lookup | [src/controllers/authController.js:150](src/controllers/authController.js#L150); [src/middleware/authMiddleware.js:9](src/middleware/authMiddleware.js#L9); [database/migrations/001-auth.sql:3](database/migrations/001-auth.sql#L3) |
 | 1.5 | Fixed | Cookie-only tokens; query tokens rejected; no token JSON | [src/middleware/authMiddleware.js:35](src/middleware/authMiddleware.js#L35); [src/controllers/authController.js:68](src/controllers/authController.js#L68) |
@@ -49,9 +49,9 @@ No raw user-controlled SQL fragment was found. Missing query validation and a `C
 
 ## Deployment and operational notes
 
-- Back up existing data and run `npm run migrate`; do not use the destructive demo seed workflow for upgrades. Existing mechanics remain unlinked until an admin assigns an active employee through the documented endpoint.
+- Back up existing data and run `npm run migrate`. Existing mechanics remain unlinked until an admin assigns an active employee through the documented endpoint.
 - Set real JWT secrets, database credentials and allowed origins. Secure cookies default to true; localhost HTTP development explicitly sets COOKIE_SECURE=false. TRUST_PROXY=true trusts one proxy hop.
-- Seed usernames are admin/staff/mechanic. There are no built-in passwords: SEED_PASSWORD is chosen locally and must be changed after login. Numeric IDs are database-assigned.
+- On an empty `User` table, `ensureInitialAdmin` bootstraps `admin` with the generic default password (`src/config/defaults.js`) and `must_change_password = TRUE`, which must be changed on first login. Numeric IDs are database-assigned.
 - Limiters and username lockouts are process-local. Refresh revocation persists in MariaDB. Previously issued access cookies may remain usable for their remaining 15-minute lifetime after logout/password change; user deletion, role changes and forced-password requirements are checked against the database on every request.
 - No browser checks are claimed. The CSP is enabled and statically tested, but console behavior, font rendering, chart rendering, focus behavior and viewport overflow need a browser pass.
 
@@ -73,7 +73,6 @@ Full-viewport blue/green backgrounds now apply to every page. Active navigation 
 - [database/migrate.js](database/migrate.js)
 - [database/migrations/001-auth.sql](database/migrations/001-auth.sql)
 - [database/schema.sql](database/schema.sql)
-- [database/seed.js](database/seed.js)
 - [package-lock.json](package-lock.json)
 - [package.json](package.json)
 - [public/404.html](public/404.html)

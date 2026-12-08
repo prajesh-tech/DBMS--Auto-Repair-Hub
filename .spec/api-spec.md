@@ -4,8 +4,10 @@
 - **`POST /api/auth/login`**: Authenticate user credentials; set `HttpOnly` dual tokens (`access_token`, `refresh_token`) and return user JSON (no JWT in body). Requires CSRF header.
 - **`POST /api/auth/refresh`**: Verify `refresh_token` cookie, rotate tokens (revoke old `jti`), reload current role from DB. No JWT in body.
 - **`POST /api/auth/logout`**: Revoke presented refresh `jti` and clear authentication cookies.
-- **`POST /api/auth/register`**: Admin-only. Create user with role `admin|staff|mechanic` and `must_change_password=TRUE`.
-- **`POST /api/auth/change-password`**: Authenticated. Set a new password and clear `must_change_password`.
+- **`POST /api/auth/register`**: Admin-only. Create user (`username`, `role` `admin|staff|mechanic`, optional `employee_id`) with the default temporary password and `must_change_password=TRUE`.
+- **`GET /api/auth/users`**: Admin-only. List users (`user_id`, `username`, `role`, `employee_id`, `employee_name`, `must_change_password`, `created_at`).
+- **`POST /api/auth/users/:id/reset-password`**: Admin-only. Reset another user's password to the default temporary password, set `must_change_password=TRUE`, and revoke refresh tokens.
+- **`POST /api/auth/change-password`**: Authenticated. Set a new password (distinct from current and default) and clear `must_change_password`.
 - **`GET /api/auth/me`**: Current user profile from cookie + DB lookup (rejects deleted users).
 
 ## 2. Customer APIs

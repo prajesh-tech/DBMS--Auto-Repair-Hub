@@ -8,7 +8,7 @@
 - Logout revokes the presented refresh `jti` and clears auth cookies.
 - Tokens are never accepted from query strings or returned in JSON response bodies. Auth is cookie-only.
 - Password hashing uses `bcryptjs` with cost factor 12. Passwords are capped at 72 bytes.
-- Seeded and newly registered users have `must_change_password=TRUE` and cannot use business APIs until they complete `POST /api/auth/change-password`.
+- Bootstrapped and newly registered/reset users have `must_change_password=TRUE` and cannot use business APIs until they complete `POST /api/auth/change-password`.
 
 ## 2. CSRF Protection
 - Double-submit CSRF: non-HttpOnly `csrf_token` cookie plus matching `X-CSRF-Token` request header.

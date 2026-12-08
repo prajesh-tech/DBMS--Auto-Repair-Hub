@@ -24,7 +24,7 @@ The database uses InnoDB engine with full Foreign Key enforcement (`ON DELETE CA
 ```
 
 ## 3. Auth-related columns
-- `User.must_change_password`: BOOLEAN NOT NULL DEFAULT FALSE — forced password change after seed/admin create.
+- `User.must_change_password`: BOOLEAN NOT NULL DEFAULT FALSE — forced password change after initial admin bootstrap, admin user creation, or password reset.
 - `RefreshToken`: stores refresh JWT `jti` values for rotation and revocation.
 
 ## 4. Performance Indexes

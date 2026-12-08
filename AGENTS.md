@@ -16,7 +16,7 @@ Read when relevant (if a spec disagrees with the code, the code wins; fix the sp
 npm install
 cp .env.example .env                           # fill in real values; never commit .env
 mysql -u <user> -p < database/schema.sql       # local dev database only
-npm run seed                                   # demo users and data; dev only
+npm run migrate                                # apply schema migrations
 npm run dev                                    # nodemon on src/server.js
 npm start                                      # production start
 npm test                                       # jest --detectOpenHandles --forceExit
@@ -89,7 +89,7 @@ No build, lint or typecheck command is documented. Check `package.json` before r
 ## Gotchas
  
 - There are two `server.js` files. Check `package.json`, then edit the active entry point (`src/server.js`), not the top-level one.
-- An approved schema change must update `database/schema.sql`, `database/seed.js` and `.spec/database-spec.md`.
+- An approved schema change must update `database/schema.sql` and `.spec/database-spec.md`.
 - Keep database ENUMs, validators and `ALLOWED_ROLES` identical; a mismatch has caused insert errors before.
 - Required env var names are defined by `.env.example` and `src/config/env.js`; read both before setup.
  

@@ -9,6 +9,8 @@ const path = require('path');
 require('dotenv').config();
 
 const { ALLOWED_ORIGINS, isProduction, TRUST_PROXY, JWT_SECRET } = require('./config/env');
+const db = require('./config/database');
+const { ensureInitialAdmin, warnPendingPasswordChanges } = require('./config/bootstrapAdmin');
 const { errorHandler, notFound } = require('./middleware/errorMiddleware');
 const { ensureAndValidateCsrf } = require('./middleware/csrfMiddleware');
 
@@ -123,6 +125,7 @@ app.use('/api/auth/login', loginRateLimiter);
 app.use('/api/auth/refresh', refreshRateLimiter);
 app.use('/api/auth/register', registerRateLimiter);
 app.use('/api/auth/change-password', registerRateLimiter);
+app.use('/api/auth/users', registerRateLimiter);
 app.use('/api/auth', authRoutes);
 app.use('/api/customers', customerRoutes);
 app.use('/api/employees', employeeRoutes);
@@ -141,12 +144,21 @@ app.use(errorHandler);
 const PORT = process.env.PORT || 3000;
 
 if (process.env.NODE_ENV !== 'test') {
-    app.listen(PORT, () => {
-        console.log(`=================================`);
-        console.log(`Auto Repair Hub Server Started`);
-        console.log(`Listening on http://localhost:${PORT}`);
-        console.log(`=================================`);
-    });
+    (async () => {
+        try {
+            await ensureInitialAdmin(db);
+            await warnPendingPasswordChanges(db);
+        } catch (err) {
+            console.error('Startup bootstrap failed:', err.message);
+            process.exit(1);
+        }
+        app.listen(PORT, () => {
+            console.log(`=================================`);
+            console.log(`Auto Repair Hub Server Started`);
+            console.log(`Listening on http://localhost:${PORT}`);
+            console.log(`=================================`);
+        });
+    })();
 }
 
 module.exports = app;

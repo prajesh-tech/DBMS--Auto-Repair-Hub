@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <meta name="description" content="Administer user accounts, roles, employee links, and temporary password resets in Auto Repair Hub."/>
+    <meta content="web_dashboard" name="shell-type"/>
+    <title>Auto Repair Hub - User Accounts</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico"/>
+
+    <link rel="stylesheet" href="css/tailwind.css?v=ui-shell-3"/>
+    <link rel="stylesheet" href="css/style.css?v=ui-shell-3"/>
+    <link rel="stylesheet" href="css/extracted.css?v=ui-shell-3"/>
+    <script src="js/theme.js?v=ui-shell-3"></script>
+    <script src="js/fx.js?v=fx-1" defer></script>
+    <link rel="stylesheet" href="css/ui.css?v=ui-shell-3"/>
+</head>
+<body data-page="users" data-protected="true" class="text-on-surface antialiased relative min-h-screen">
+
+<div id="sidebarSlot"></div>
+
+<div class="app-shell relative">
+    <template id="pageSearch">
+        <input id="searchInput" data-input="filterUsers" class="w-full" placeholder="Search by username, role, employee..." type="text" aria-label="Search users"/>
+    </template>
+    <div id="headerSlot"></div>
+    <div id="drawerSlot"></div>
+
+    <main class="relative pt-16 min-h-screen pb-20 tablet:pb-8">
+        <div class="app-container flex flex-col gap-space-lg">
+
+            <section class="glass-panel p-space-md tablet:p-space-lg flex flex-col tablet:flex-row tablet:items-center justify-between gap-space-md">
+                <div class="flex flex-col gap-space-xs">
+                    <div class="flex items-center gap-space-sm type-caption font-medium uppercase tracking-wider text-on-surface-variant">
+                        <span>Hub</span>
+                        <span class="text-outline-variant">/</span>
+                        <span class="text-secondary">Access Control</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-space-sm">
+                        <h1 class="page-title">User Accounts</h1>
+                        <span class="badge badge-completed">
+                            <span class="w-2 h-2 rounded-full bg-tertiary" aria-hidden="true"></span>
+                            Admin Access Only
+                        </span>
+                    </div>
+                    <p class="type-body-md text-on-surface-variant">Create staff or mechanic accounts and reset forgotten passwords to the temporary default.</p>
+                </div>
+                <div class="flex items-center gap-space-sm shrink-0">
+                    <button type="button" data-click="openAddUserModal" class="btn" data-ui-action="primary">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person_add</span>
+                        <span>Add User</span>
+                    </button>
+                </div>
+            </section>
+
+            <section aria-label="User account metrics" class="grid grid-cols-1 tablet:grid-cols-3 gap-gutter">
+                <article class="glass-card flex items-center justify-between gap-space-sm">
+                    <div class="flex flex-col gap-space-xs">
+                        <span class="type-caption uppercase tracking-wider text-on-surface-variant">Total Accounts</span>
+                        <span id="statTotalUsers" data-countup class="type-headline-md text-on-surface">0</span>
+                        <span class="type-caption text-on-surface-variant">Registered logins</span>
+                    </div>
+                    <div class="w-11 h-11 rounded-md bg-secondary-container flex items-center justify-center text-on-secondary-container shrink-0">
+                        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">groups</span>
+                    </div>
+                </article>
+                <article class="glass-card flex items-center justify-between gap-space-sm">
+                    <div class="flex flex-col gap-space-xs">
+                        <span class="type-caption uppercase tracking-wider text-on-surface-variant">Pending Password Change</span>
+                        <span id="statPendingChange" data-countup class="type-headline-md text-secondary">0</span>
+                        <span class="type-caption text-on-surface-variant">Temporary password active</span>
+                    </div>
+                    <div class="w-11 h-11 rounded-md bg-secondary-container flex items-center justify-center text-on-secondary-container shrink-0">
+                        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">key</span>
+                    </div>
+                </article>
+                <article class="glass-card flex items-center justify-between gap-space-sm">
+                    <div class="flex flex-col gap-space-xs">
+                        <span class="type-caption uppercase tracking-wider text-on-surface-variant">Administrators</span>
+                        <span id="statAdminCount" data-countup class="type-headline-md text-on-surface">0</span>
+                        <span class="type-caption text-tertiary font-medium">Privileged accounts</span>
+                    </div>
+                    <div class="w-11 h-11 rounded-md bg-secondary-container flex items-center justify-center text-on-secondary-container shrink-0">
+                        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">shield</span>
+                    </div>
+                </article>
+            </section>
+
+            <section class="glass-panel p-space-md tablet:p-space-lg flex flex-col gap-space-md">
+                <div class="flex flex-col tablet:flex-row tablet:items-center justify-between gap-space-sm">
+                    <div>
+                        <h2 class="type-title-md text-on-surface">Account Directory</h2>
+                        <p id="usersSummary" class="type-caption text-on-surface-variant">Loading accounts...</p>
+                    </div>
+                    <button type="button" data-click="loadUsers" class="btn btn-secondary btn-sm self-start tablet:self-auto" aria-label="Refresh users">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+                        <span>Refresh</span>
+                    </button>
+                </div>
+
+                <div class="table-scroll">
+                    <table class="w-full text-left border-collapse">
+                        <caption class="sr-only">User accounts, roles, linked employees, and password reset controls</caption>
+                        <thead>
+                        <tr class="border-b border-outline-variant text-on-surface-variant type-caption uppercase tracking-wider">
+                            <th scope="col" class="py-3 px-4">Username</th>
+                            <th scope="col" class="py-3 px-4">Role</th>
+                            <th scope="col" class="py-3 px-4">Linked Employee</th>
+                            <th scope="col" class="py-3 px-4">Password Status</th>
+                            <th scope="col" class="py-3 px-4">Created</th>
+                            <th scope="col" class="py-3 px-4 text-right">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody id="usersTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<div id="bottomNavSlot"></div>
+
+<script src="js/common.js?v=ui-shell-3"></script>
+<script src="js/toast.js?v=ui-shell-3"></script>
+<script src="js/modal.js?v=ui-shell-3"></script>
+<script src="js/api.js?v=ui-shell-3"></script>
+<script src="js/layout.js?v=ui-shell-3"></script>
+<script src="js/users.js?v=ui-shell-3"></script>
+</body>
+</html>

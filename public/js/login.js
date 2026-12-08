@@ -9,8 +9,11 @@ const actions = {
 
         API.get('/api/auth/me').then(res => {
             API.setUser(res.user);
-            if (res.user.must_change_password) API.showChangePasswordModal();
-            else location.replace(res.user.role === 'mechanic' ? 'services.html' : 'index.html');
+            if (res.user.mustChangePassword || res.user.must_change_password) {
+                location.replace('change-password.html');
+            } else {
+                location.replace(res.user.role === 'mechanic' ? 'services.html' : 'index.html');
+            }
         }).catch(() => {});
 
         const toggleBtn = document.getElementById('togglePasswordBtn');
@@ -54,11 +57,9 @@ const actions = {
                     API.setUser(res.user);
                 }
 
-                if (res.user && res.user.must_change_password) {
-                    Toast.info('Please change your password to continue');
-                    API.showChangePasswordModal();
-                    btn.disabled = false;
-                    btnText.textContent = originalText;
+                if (res.user && (res.user.mustChangePassword || res.user.must_change_password)) {
+                    Toast.info('Please change your temporary password to continue');
+                    window.location.replace('change-password.html');
                     return;
                 }
 

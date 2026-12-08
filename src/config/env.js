@@ -1,5 +1,6 @@
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '../../.env') });
+const { DEFAULT_ADMIN_PASSWORD } = require('./defaults');
 
 const isProduction = process.env.NODE_ENV === 'production';
 const isTest = process.env.NODE_ENV === 'test';
@@ -60,5 +61,6 @@ module.exports = {
     COOKIE_SECURE,
     TRUST_PROXY,
     BCRYPT_ROUNDS: 12,
-    ALLOWED_ROLES: ['admin', 'staff', 'mechanic']
+    ALLOWED_ROLES: ['admin', 'staff', 'mechanic'],
+    DEFAULT_ADMIN_PASSWORD
 };

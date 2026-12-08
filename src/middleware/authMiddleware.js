@@ -24,11 +24,33 @@ async function loadUserById(userId) {
         employee_id: row.employee_id || null,
         username: row.username,
         role: String(row.role || '').toLowerCase(),
-        must_change_password: !!row.must_change_password
+        must_change_password: !!row.must_change_password,
+        mustChangePassword: !!row.must_change_password
     };
 
     return user;
 }
+
+const ALLOWED_DURING_PASSWORD_CHANGE = [
+    '/api/auth/me',
+    '/api/auth/change-password',
+    '/api/auth/logout',
+    '/api/auth/refresh'
+];
+
+const requirePasswordChanged = (req, res, next) => {
+    if (req.user && req.user.must_change_password) {
+        const reqPath = (req.originalUrl || req.path || '').split('?')[0];
+        if (!ALLOWED_DURING_PASSWORD_CHANGE.includes(reqPath)) {
+            return res.status(403).json({
+                success: false,
+                message: 'Password change required',
+                code: 'PASSWORD_CHANGE_REQUIRED'
+            });
+        }
+    }
+    next();
+};
 
 const verifyToken = async (req, res, next) => {
     try {
@@ -60,12 +82,8 @@ const verifyToken = async (req, res, next) => {
             });
         }
 
-        const allowedDuringPasswordChange = ['/api/auth/me', '/api/auth/change-password', '/api/auth/logout', '/api/auth/refresh'];
-        if (user.must_change_password && !allowedDuringPasswordChange.includes(req.originalUrl.split('?')[0])) {
-            return res.status(403).json({ success: false, message: 'Password change required', code: 'PASSWORD_CHANGE_REQUIRED' });
-        }
         req.user = user;
-        next();
+        return requirePasswordChanged(req, res, next);
     } catch (err) {
         next(err);
     }
@@ -100,6 +118,7 @@ module.exports = {
     verifyToken,
     requireAdmin,
     requireRole,
+    requirePasswordChanged,
     loadUserById,
     invalidateUserCache,
     clearUserCache

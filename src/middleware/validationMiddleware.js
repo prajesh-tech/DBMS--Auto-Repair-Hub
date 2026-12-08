@@ -282,22 +282,39 @@ const validateRegister = [
         .notEmpty().withMessage('Username is required')
         .isLength({ min: 3, max: 30 }).withMessage('Username must be between 3 and 30 characters')
         .matches(/^[a-zA-Z0-9_]+$/).withMessage('Username can only contain alphanumeric characters and underscores'),
-    body('password')
-        .isString().bail()
-        .notEmpty().withMessage('Password is required')
-        .isLength({ min: 8 }).withMessage('Password must be at least 8 characters long')
-        .custom((value) => Buffer.byteLength(String(value), 'utf8') <= 72)
-        .withMessage('Password must be at most 72 bytes')
-        .matches(/[a-z]/).withMessage('Password must contain at least one lowercase letter')
-        .matches(/[A-Z]/).withMessage('Password must contain at least one uppercase letter')
-        .matches(/[0-9]/).withMessage('Password must contain at least one digit')
-        .matches(/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/).withMessage('Password must contain at least one special character'),
     body('role')
         .isString().bail()
         .notEmpty().withMessage('Role is required')
         .toLowerCase()
         .isIn(['admin', 'staff', 'mechanic'])
         .withMessage('Role must be one of: admin, staff, mechanic'),
+    validateRequest
+];
+
+const validateUserIdParam = [
+    param('id').isInt({ min: 1 }).withMessage('Invalid user ID'),
+    validateRequest
+];
+
+const validateUpdateUser = [
+    param('id').isInt({ min: 1 }).withMessage('Invalid user ID'),
+    body('username')
+        .optional()
+        .isString().bail()
+        .trim()
+        .isLength({ min: 3, max: 30 }).withMessage('Username must be between 3 and 30 characters')
+        .matches(/^[a-zA-Z0-9_]+$/).withMessage('Username can only contain alphanumeric characters and underscores'),
+    body('role')
+        .optional()
+        .isString().bail()
+        .trim()
+        .toLowerCase()
+        .isIn(['admin', 'staff', 'mechanic'])
+        .withMessage('Role must be one of: admin, staff, mechanic'),
+    body('employee_id')
+        .optional({ nullable: true })
+        .custom(value => value === null || (Number.isInteger(value) && value > 0))
+        .withMessage('employee_id must be a positive integer or null'),
     validateRequest
 ];
 
@@ -353,5 +370,7 @@ module.exports = {
     validateUpdateEmployee,
     validateLogin,
     validateRegister,
-    validateChangePassword
+    validateChangePassword,
+    validateUserIdParam,
+    validateUpdateUser
 };

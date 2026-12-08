@@ -81,16 +81,21 @@ const API = {
     },
 
     async requireAuth() {
-        if (window.location.pathname.endsWith('login.html')) return null;
+        const pathname = window.location.pathname || '';
+        if (pathname.endsWith('login.html') || pathname.endsWith('change-password.html')) return null;
         try {
             const res = await this.get('/api/auth/me');
             if (res && res.user) {
                 this.setUser(res.user);
+                if (res.user.mustChangePassword || res.user.must_change_password) {
+                    window.location.replace('change-password.html');
+                    return null;
+                }
                 this.applyRoleRestrictions(res.user);
                 return res.user;
             }
         } catch (err) { }
-        if (!window.location.pathname.endsWith('login.html')) {
+        if (!pathname.endsWith('login.html')) {
             window.location.href = 'login.html';
         }
         return null;
@@ -150,6 +155,9 @@ const API = {
 
             if (res.status === 403) {
                 const data = await res.json().catch(() => ({}));
+                if (data.code === 'PASSWORD_CHANGE_REQUIRED' && typeof window !== 'undefined' && window.location && !window.location.pathname.endsWith('change-password.html')) {
+                    window.location.replace('change-password.html');
+                }
                 throw new Error(data.message || 'Forbidden: Insufficient privileges');
             }
 
@@ -189,22 +197,22 @@ const API = {
 
         // Page Level Route Restrictions
         if (role === 'mechanic') {
-            if (['employee.html', 'parts.html', 'customer.html', 'cars.html', 'analytics.html'].includes(currentPage)) {
+            if (['employee.html', 'users.html', 'parts.html', 'customer.html', 'cars.html', 'analytics.html'].includes(currentPage)) {
                 window.location.href = 'services.html';
                 return;
             }
-            document.querySelectorAll('a[href="employee.html"], a[href="parts.html"], a[href="customer.html"], a[href="cars.html"], a[href="analytics.html"]').forEach(el => el.style.display = 'none');
-            document.querySelectorAll('.menu-card[href="employee.html"], .menu-card[href="parts.html"], .menu-card[href="customer.html"], .menu-card[href="cars.html"], .menu-card[href="analytics.html"]').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('a[href="employee.html"], a[href="users.html"], a[href="parts.html"], a[href="customer.html"], a[href="cars.html"], a[href="analytics.html"]').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.menu-card[href="employee.html"], .menu-card[href="users.html"], .menu-card[href="parts.html"], .menu-card[href="customer.html"], .menu-card[href="cars.html"], .menu-card[href="analytics.html"]').forEach(el => el.style.display = 'none');
             document.querySelectorAll('.btn-danger, .btn-delete, [data-role="admin"], [data-role="staff"]').forEach(el => {
                 if (!el.classList.contains('mechanic-allowed')) el.style.display = 'none';
             });
             document.querySelectorAll('.salary-col').forEach(el => el.style.display = 'none');
         } else if (role === 'staff') {
-            if (currentPage === 'employee.html') {
+            if (currentPage === 'employee.html' || currentPage === 'users.html') {
                 window.location.href = 'index.html';
                 return;
             }
-            document.querySelectorAll('a[href="employee.html"], .menu-card[href="employee.html"]').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('a[href="employee.html"], a[href="users.html"], .menu-card[href="employee.html"], .menu-card[href="users.html"]').forEach(el => el.style.display = 'none');
             document.querySelectorAll('.btn-delete, [data-role="admin-only"], .salary-col').forEach(el => el.style.display = 'none');
         }
     },
@@ -243,6 +251,12 @@ const API = {
 
     applyTheme(theme, persist = true) {
         theme = theme === 'dark' ? 'dark' : 'light';
+        const root = document.documentElement;
+        const fadeable = persist && root.classList && typeof root.classList.add === 'function' && typeof setTimeout === 'function';
+        if (fadeable) {
+            root.classList.add('theme-fade');
+            setTimeout(() => root.classList.remove('theme-fade'), 220);
+        }
         document.documentElement.setAttribute('data-theme', theme);
         document.documentElement.classList.toggle('dark', theme === 'dark');
         if (persist) {

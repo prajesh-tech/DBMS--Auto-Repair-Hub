@@ -7,7 +7,8 @@ const {
     JWT_REFRESH_SECRET,
     COOKIE_SECURE,
     BCRYPT_ROUNDS,
-    ALLOWED_ROLES
+    ALLOWED_ROLES,
+    DEFAULT_ADMIN_PASSWORD
 } = require('../config/env');
 const { invalidateUserCache } = require('../middleware/authMiddleware');
 const { isLocked, recordFailure, clearFailures } = require('../middleware/loginLockout');
@@ -20,12 +21,14 @@ const AUTH_COOKIE_BASE = {
 };
 
 function buildUserPayload(user) {
+    const mustChange = !!user.must_change_password;
     return {
         id: user.user_id,
         employee_id: user.employee_id || null,
         username: user.username,
         role: String(user.role || '').toLowerCase(),
-        must_change_password: !!user.must_change_password
+        must_change_password: mustChange,
+        mustChangePassword: mustChange
     };
 }
 
@@ -217,12 +220,12 @@ const logout = async (req, res, next) => {
 
 const register = async (req, res, next) => {
     try {
-        const { username, password, role } = req.body;
+        const { username, role } = req.body;
 
-        if (!username || typeof username !== 'string' || !password || typeof password !== 'string') {
+        if (!username || typeof username !== 'string') {
             return res.status(400).json({
                 success: false,
-                message: 'Username and password are required'
+                message: 'Username is required'
             });
         }
 
@@ -238,20 +241,6 @@ const register = async (req, res, next) => {
             return res.status(400).json({
                 success: false,
                 message: 'Username can only contain alphanumeric characters and underscores'
-            });
-        }
-
-        if (passwordByteLength(password) > 72) {
-            return res.status(400).json({
-                success: false,
-                message: 'Password must be at most 72 bytes'
-            });
-        }
-
-        if (!validatePasswordComplexity(password)) {
-            return res.status(400).json({
-                success: false,
-                message: 'Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one digit, and one special character'
             });
         }
 
@@ -276,7 +265,8 @@ const register = async (req, res, next) => {
             const [employees] = await db.query('SELECT employee_id FROM Employee WHERE employee_id = ? AND is_deleted = FALSE', [employeeId]);
             if (!employees.length) return res.status(400).json({ success: false, message: 'Employee does not exist' });
         }
-        const hashedPassword = await bcrypt.hash(password, BCRYPT_ROUNDS);
+        // Always assign the generic default temporary password; ignore any password in req.body.
+        const hashedPassword = await bcrypt.hash(DEFAULT_ADMIN_PASSWORD, BCRYPT_ROUNDS);
 
         const [result] = await db.query(
             'INSERT INTO User (username, password_hash, role, must_change_password, employee_id) VALUES (?, ?, ?, TRUE, ?)',
@@ -285,13 +275,15 @@ const register = async (req, res, next) => {
 
         res.status(201).json({
             success: true,
-            message: 'User registered successfully',
+            message: 'User created. The default temporary password applies and must be changed on first login.',
             userId: result.insertId,
             user: {
                 id: result.insertId,
                 username: trimmedUsername,
                 role: assignedRole,
-                must_change_password: true
+                employee_id: employeeId,
+                must_change_password: true,
+                mustChangePassword: true
             }
         });
     } catch (err) {
@@ -307,6 +299,12 @@ const changePassword = async (req, res, next) => {
     if (!validatePasswordComplexity(newPassword)) {
       return res.status(400).json({ success: false, message: 'New password must meet complexity requirements and be at most 72 bytes' });
     }
+    if (newPassword === currentPassword) {
+      return res.status(400).json({ success: false, message: 'New password must differ from current password' });
+    }
+    if (newPassword === DEFAULT_ADMIN_PASSWORD) {
+      return res.status(400).json({ success: false, message: 'New password cannot be the default temporary password' });
+    }
     connection = await db.getConnection();
     await connection.beginTransaction();
     const [users] = await connection.query('SELECT * FROM User WHERE user_id = ? FOR UPDATE', [req.user.id]);
@@ -315,6 +313,10 @@ const changePassword = async (req, res, next) => {
       return res.status(401).json({ success: false, message: 'Current password is incorrect' });
     }
     const user = users[0];
+    if (await bcrypt.compare(newPassword, user.password_hash)) {
+      await connection.rollback();
+      return res.status(400).json({ success: false, message: 'New password must differ from current password' });
+    }
     const passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
     await connection.query('UPDATE User SET password_hash = ?, must_change_password = FALSE WHERE user_id = ?', [passwordHash, user.user_id]);
     await revokeAllUserRefreshTokens(user.user_id, connection);
@@ -359,6 +361,140 @@ const getMe = async (req, res, next) => {
     }
 };
 
+const listUsers = async (req, res, next) => {
+  try {
+    const [rows] = await db.query(
+      `SELECT u.user_id, u.username, u.role, u.employee_id, e.name AS employee_name, u.must_change_password, u.created_at
+       FROM User u
+       LEFT JOIN Employee e ON u.employee_id = e.employee_id
+       ORDER BY u.user_id ASC`
+    );
+    const data = rows.map(row => ({
+      user_id: row.user_id,
+      username: row.username,
+      role: String(row.role || '').toLowerCase(),
+      employee_id: row.employee_id || null,
+      employee_name: row.employee_name || null,
+      must_change_password: !!row.must_change_password,
+      created_at: row.created_at
+    }));
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const resetUserPassword = async (req, res, next) => {
+  let connection;
+  try {
+    const targetId = Number(req.params.id);
+    if (targetId === Number(req.user.id)) {
+      return res.status(400).json({ success: false, message: 'You cannot reset your own password here' });
+    }
+    connection = await db.getConnection();
+    await connection.beginTransaction();
+    const [users] = await connection.query('SELECT user_id, username FROM User WHERE user_id = ? FOR UPDATE', [targetId]);
+    if (!users.length) {
+      await connection.rollback();
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+    const passwordHash = await bcrypt.hash(DEFAULT_ADMIN_PASSWORD, BCRYPT_ROUNDS);
+    await connection.query('UPDATE User SET password_hash = ?, must_change_password = TRUE WHERE user_id = ?', [passwordHash, targetId]);
+    await connection.query('DELETE FROM RefreshToken WHERE user_id = ?', [targetId]);
+    await connection.commit();
+    invalidateUserCache(targetId);
+    console.warn(`[AUDIT] Password reset to default for user #${targetId} (${users[0].username}) by admin user #${req.user.id} (${req.user.username}) at ${new Date().toISOString()}`);
+    res.json({ success: true, message: 'User password reset to default temporary password' });
+  } catch (err) {
+    if (connection) await connection.rollback();
+    next(err);
+  } finally {
+    if (connection) connection.release();
+  }
+};
+
+const updateUser = async (req, res, next) => {
+  try {
+    const targetId = Number(req.params.id);
+    const { username, role, employee_id } = req.body;
+
+    if (username === undefined && role === undefined && employee_id === undefined) {
+      return res.status(400).json({ success: false, message: 'No fields provided to update' });
+    }
+
+    const [existingRows] = await db.query('SELECT user_id, username, role, employee_id FROM User WHERE user_id = ?', [targetId]);
+    if (!existingRows.length) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+    const current = existingRows[0];
+
+    const nextUsername = username !== undefined ? username.trim() : current.username;
+    const nextRole = role !== undefined ? String(role).trim().toLowerCase() : String(current.role).toLowerCase();
+    const nextEmployeeId = employee_id !== undefined ? employee_id : current.employee_id;
+
+    if (targetId === Number(req.user.id) && nextRole !== 'admin') {
+      return res.status(400).json({ success: false, message: 'You cannot remove your own admin role' });
+    }
+
+    if (nextEmployeeId !== null) {
+      const [employees] = await db.query('SELECT employee_id FROM Employee WHERE employee_id = ? AND is_deleted = FALSE', [nextEmployeeId]);
+      if (!employees.length) {
+        return res.status(400).json({ success: false, message: 'Employee does not exist' });
+      }
+    }
+
+    await db.query(
+      'UPDATE User SET username = ?, role = ?, employee_id = ? WHERE user_id = ?',
+      [nextUsername, nextRole, nextEmployeeId, targetId]
+    );
+    invalidateUserCache(targetId);
+
+    res.json({
+      success: true,
+      message: 'User updated successfully',
+      user: {
+        user_id: targetId,
+        username: nextUsername,
+        role: nextRole,
+        employee_id: nextEmployeeId
+      }
+    });
+  } catch (err) {
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ success: false, message: 'Username or employee is already in use' });
+    }
+    next(err);
+  }
+};
+
+const deleteUser = async (req, res, next) => {
+  let connection;
+  try {
+    const targetId = Number(req.params.id);
+    if (targetId === Number(req.user.id)) {
+      return res.status(400).json({ success: false, message: 'You cannot delete your own account' });
+    }
+    connection = await db.getConnection();
+    await connection.beginTransaction();
+    const [users] = await connection.query('SELECT user_id, username FROM User WHERE user_id = ? FOR UPDATE', [targetId]);
+    if (!users.length) {
+      await connection.rollback();
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+    await connection.query('DELETE FROM RefreshToken WHERE user_id = ?', [targetId]);
+    await connection.query('DELETE FROM User WHERE user_id = ?', [targetId]);
+    await connection.commit();
+    invalidateUserCache(targetId);
+    console.warn(`[AUDIT] User #${targetId} (${users[0].username}) deleted by admin user #${req.user.id} (${req.user.username}) at ${new Date().toISOString()}`);
+    res.json({ success: true, message: 'User deleted successfully' });
+  } catch (err) {
+    if (connection) await connection.rollback();
+    next(err);
+  } finally {
+    if (connection) connection.release();
+  }
+};
+
 module.exports = {
     login,
     refreshToken,
@@ -367,6 +503,10 @@ module.exports = {
     changePassword,
     getMe,
     linkEmployee,
+    listUsers,
+    updateUser,
+    deleteUser,
+    resetUserPassword,
     ALLOWED_ROLES,
     validatePasswordComplexity
 };

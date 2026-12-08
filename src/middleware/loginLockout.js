@@ -69,6 +69,9 @@ function recordFailure(username, ip = '') {
         entry.failures += 1;
         if (entry.failures >= GLOBAL_MAX_FAILURES) {
             entry.lockedUntil = globalState.now + GLOBAL_LOCK_MS;
+            // Reset count so one typo after the global lock expires doesn't immediately re-lock.
+            entry.failures = 0;
+            entry.firstFailureAt = entry.lockedUntil;
         }
         userTotals.set(globalState.key, entry);
     }

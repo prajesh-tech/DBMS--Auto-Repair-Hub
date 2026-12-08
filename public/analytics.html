@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="css/style.css?v=ui-shell-3"/>
     <link rel="stylesheet" href="css/extracted.css?v=ui-shell-3"/>
     <script src="js/theme.js?v=ui-shell-3"></script>
+    <script src="js/fx.js?v=fx-1" defer></script>
     <link rel="stylesheet" href="css/ui.css?v=ui-shell-3"/>
 </head>
 <body data-page="analytics" data-protected="true" class="text-on-surface antialiased relative min-h-screen">
@@ -77,7 +78,7 @@
                     <div class="flex items-start justify-between">
                         <div class="flex flex-col gap-space-xs">
                             <span class="type-caption uppercase tracking-wider text-on-surface-variant">Total Revenue</span>
-                            <span id="statRevenue" class="type-headline-md text-on-surface">$0.00</span>
+                            <span id="statRevenue" data-countup class="type-headline-md text-on-surface">$0.00</span>
                         </div>
                         <div class="p-space-sm rounded-default bg-secondary-container text-on-secondary-container">
                             <span class="material-symbols-outlined text-[24px]" aria-hidden="true">payments</span>
@@ -95,7 +96,7 @@
                     <div class="flex items-start justify-between">
                         <div class="flex flex-col gap-space-xs">
                             <span class="type-caption uppercase tracking-wider text-on-surface-variant">Active Service Jobs</span>
-                            <span id="statActiveJobs" class="type-headline-md text-on-surface">0</span>
+                            <span id="statActiveJobs" data-countup class="type-headline-md text-on-surface">0</span>
                         </div>
                         <div class="p-space-sm rounded-default bg-secondary-container text-on-secondary-container">
                             <span class="material-symbols-outlined text-[24px]" aria-hidden="true">garage</span>
@@ -111,7 +112,7 @@
                     <div class="flex items-start justify-between">
                         <div class="flex flex-col gap-space-xs">
                             <span class="type-caption uppercase tracking-wider text-on-surface-variant">Parts Inventory</span>
-                            <span id="statPartsRevenue" class="type-headline-md text-on-surface">$0.00</span>
+                            <span id="statPartsRevenue" data-countup class="type-headline-md text-on-surface">$0.00</span>
                         </div>
                         <div class="p-space-sm rounded-default bg-secondary-container text-on-secondary-container">
                             <span class="material-symbols-outlined text-[24px]" aria-hidden="true">inventory_2</span>
@@ -127,7 +128,7 @@
                     <div class="flex items-start justify-between">
                         <div class="flex flex-col gap-space-xs">
                             <span class="type-caption uppercase tracking-wider text-on-surface-variant">Total Customers</span>
-                            <span id="statCustomers" class="type-headline-md text-on-surface">0</span>
+                            <span id="statCustomers" data-countup class="type-headline-md text-on-surface">0</span>
                         </div>
                         <div class="p-space-sm rounded-default bg-secondary-container text-on-secondary-container">
                             <span class="material-symbols-outlined text-[24px]" aria-hidden="true">group</span>

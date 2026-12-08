@@ -241,41 +241,23 @@
     transition: opacity var(--motion-fast) var(--motion-easing);
   }
 
+  html[data-sidebar="expanded"] .layout-sidebar,
   .layout-sidebar:hover,
   .layout-sidebar:focus-within {
     width: var(--navigation-width);
+    padding: var(--space-md);
     box-shadow: var(--elevation-2);
   }
 
+  html[data-sidebar="expanded"] .layout-sidebar .layout-brand-name,
+  html[data-sidebar="expanded"] .layout-sidebar .layout-link-label,
+  html[data-sidebar="expanded"] .layout-sidebar .layout-logout-label,
   .layout-sidebar:hover .layout-brand-name,
   .layout-sidebar:hover .layout-link-label,
   .layout-sidebar:hover .layout-logout-label,
   .layout-sidebar:focus-within .layout-brand-name,
   .layout-sidebar:focus-within .layout-link-label,
   .layout-sidebar:focus-within .layout-logout-label {
-    opacity: 1;
-    visibility: visible;
-  }
-}
-
-/* Desktop (1280px+): Full Sidebar */
-@media (min-width: 1280px) {
-  .app-shell {
-    padding-left: var(--navigation-width);
-  }
-
-  .layout-header {
-    left: var(--navigation-width);
-  }
-
-  .layout-sidebar {
-    width: var(--navigation-width);
-    padding: var(--space-md);
-  }
-
-  .layout-sidebar .layout-brand-name,
-  .layout-sidebar .layout-link-label,
-  .layout-sidebar .layout-logout-label {
     opacity: 1;
     visibility: visible;
   }
@@ -575,16 +557,6 @@ tbody td {
   min-width: 0;
 }
 
-.layout-sidebar-toggle {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  min-height: 2.5rem;
-  padding: 0;
-  flex-shrink: 0;
-}
-
 .layout-search {
   position: relative;
   display: flex;
@@ -683,31 +655,7 @@ tbody td {
   box-shadow: var(--elevation-1);
 }
 
-/* Retractable sidebar (desktop 1280px+). State lives on <html data-sidebar>. */
-@media (min-width: 1280px) {
-  .layout-sidebar-toggle { display: inline-flex; }
-
-  .app-shell,
-  .layout-header {
-    transition: padding-left var(--motion-base) var(--motion-easing),
-                left var(--motion-base) var(--motion-easing);
-  }
-
-  html[data-sidebar="collapsed"] .app-shell { padding-left: var(--navigation-rail); }
-  html[data-sidebar="collapsed"] .layout-header { left: var(--navigation-rail); }
-
-  html[data-sidebar="collapsed"] .layout-sidebar {
-    width: var(--navigation-rail);
-    padding: var(--space-md) var(--space-sm);
-  }
-
-  html[data-sidebar="collapsed"] .layout-sidebar .layout-brand-name,
-  html[data-sidebar="collapsed"] .layout-sidebar .layout-link-label,
-  html[data-sidebar="collapsed"] .layout-sidebar .layout-logout-label {
-    opacity: 0;
-    visibility: hidden;
-  }
-}
+/* Dynamic proximity sidebar handles expansion without layout shift (desktop & tablet). */
 
 /* ===============================================================
  * Login page
@@ -948,4 +896,243 @@ code.vin-code { white-space: nowrap; }
     align-items: stretch;
     gap: var(--space-lg);
   }
+}
+
+/* ===============================================================
+ * Motion (all of it switches off for users who prefer reduced motion)
+ * ============================================================= */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 1. Page entrance: blocks rise in one after another. Also plays when a hidden form/drawer is shown. */
+  body.auth-ready main .app-container > * {
+    animation: rise-in 0.24s var(--motion-easing) backwards;
+  }
+  body.auth-ready main .app-container > :nth-child(2) { animation-delay: 25ms; }
+  body.auth-ready main .app-container > :nth-child(3) { animation-delay: 50ms; }
+  body.auth-ready main .app-container > :nth-child(4) { animation-delay: 75ms; }
+  body.auth-ready main .app-container > :nth-child(5) { animation-delay: 100ms; }
+  body.auth-ready main .app-container > :nth-child(n+6) { animation-delay: 120ms; }
+
+  /* 4. Table rows fade in in sequence whenever a list (re)loads */
+  tbody tr {
+    animation: rise-in 0.18s var(--motion-easing) backwards;
+  }
+  tbody tr:nth-child(2) { animation-delay: 15ms; }
+  tbody tr:nth-child(3) { animation-delay: 30ms; }
+  tbody tr:nth-child(4) { animation-delay: 45ms; }
+  tbody tr:nth-child(5) { animation-delay: 60ms; }
+  tbody tr:nth-child(n+6) { animation-delay: 75ms; }
+
+  /* 8. Progress bars grow to their value */
+  [class*="w-pct-"] {
+    transform-origin: left center;
+    animation: bar-grow 0.38s var(--motion-easing) 0.05s backwards;
+  }
+
+  /* 7. Theme switch: colors crossfade (class is added briefly by API.applyTheme) */
+  html.theme-fade *,
+  html.theme-fade *::before,
+  html.theme-fade *::after {
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
+  }
+}
+
+/* 2. Cards lift under the pointer (mouse devices only) */
+.glass-card {
+  transition: transform var(--motion-base) var(--motion-easing),
+              box-shadow var(--motion-base) var(--motion-easing);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .glass-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--elevation-2);
+  }
+}
+
+/* ===============================================================
+ * More motion: loading shimmer, nav micro-interactions
+ * ============================================================= */
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Loading placeholders shimmer instead of sitting still */
+  .skeleton-line {
+    background: linear-gradient(90deg, var(--surface-container-high) 25%, var(--surface-container-highest) 50%, var(--surface-container-high) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+
+  /* Sidebar and bottom-bar icons nudge on hover; active item gets a soft pulse once */
+  .layout-link .material-symbols-outlined {
+    transition: transform var(--motion-fast) var(--motion-easing);
+  }
+  .layout-link:hover .material-symbols-outlined {
+    transform: translateX(2px) scale(1.06);
+  }
+  .layout-bottom .layout-link:hover .material-symbols-outlined {
+    transform: translateY(-2px) scale(1.06);
+  }
+}
+
+/* ===============================================================
+ * Effects: ripple, smooth cursor, jelly filters, border glow,
+ * sun/moon toggle, night stars  (behaviour lives in js/fx.js)
+ * ============================================================= */
+
+/* --- Sun / moon theme toggle (icons morph with the theme) --- */
+.theme-toggle-btn:not(.theme-toggle-floating) { position: relative; }
+.theme-toggle-btn .tt-icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 20px;
+  height: 20px;
+  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.theme-toggle-btn .tt-sun { color: #e69500; opacity: 1; transform: scale(1) rotate(0deg); }
+.theme-toggle-btn .tt-moon { color: var(--on-surface); opacity: 0; transform: scale(0.5) rotate(-60deg); }
+:root[data-theme="dark"] .theme-toggle-btn .tt-sun { opacity: 0; transform: scale(0.5) rotate(60deg); }
+:root[data-theme="dark"] .theme-toggle-btn .tt-moon { opacity: 1; transform: scale(1) rotate(0deg); }
+
+/* --- Night stars (dark theme only) --- */
+.theme-stars {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+:root[data-theme="dark"] .theme-stars { opacity: 1; }
+.theme-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff4dc;
+  opacity: 0.35;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .theme-star { animation: star-twinkle 3s infinite ease-in-out alternate; }
+}
+@keyframes star-twinkle {
+  from { opacity: 0.25; transform: scale(0.9); }
+  to { opacity: 0.95; transform: scale(1.15); }
+}
+
+/* --- Ripple --- */
+.fx-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.28;
+  transform: scale(0);
+  pointer-events: none;
+  animation: fx-ripple 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes fx-ripple {
+  to { transform: scale(1); opacity: 0; }
+}
+
+/* --- Smooth cursor --- */
+.smooth-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483000;
+  width: 28px;
+  height: 30px;
+  pointer-events: none;
+  transform-origin: 3px 2px;
+  will-change: transform;
+  transition: opacity 0.15s ease;
+}
+.smooth-cursor.is-hidden { opacity: 0; }
+.smooth-cursor svg {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+}
+.smooth-cursor path {
+  fill: rgb(var(--rgb-secondary));
+  stroke: var(--surface-container-lowest);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+html.has-smooth-cursor,
+html.has-smooth-cursor * { cursor: none !important; }
+html.has-smooth-cursor.cursor-text-mode input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]),
+html.has-smooth-cursor.cursor-text-mode textarea,
+html.has-smooth-cursor.cursor-text-mode [contenteditable="true"] { cursor: text !important; }
+
+/* --- Jelly segmented filters --- */
+[role="group"].jelly-ready { position: relative; }
+.jelly-pill {
+  position: absolute;
+  z-index: 0;
+  border-radius: var(--radius-full);
+  background: rgb(var(--rgb-secondary));
+  box-shadow: 0 2px 10px rgb(var(--rgb-secondary) / 0.35);
+  pointer-events: none;
+  transform-origin: center;
+  transition: opacity var(--motion-fast) ease;
+}
+.jelly-ready > .tf-btn,
+.jelly-ready > .tbl-filter { position: relative; z-index: 1; }
+.jelly-ready > .tf-btn.bg-secondary,
+.jelly-ready > .tf-btn.active-timeframe,
+.jelly-ready > .tbl-filter.bg-secondary { background: transparent; box-shadow: none; }
+
+/* --- Border glow: a warm light that travels around the card edge --- */
+.glass-card {
+  --edge-proximity: 0;
+  --cursor-angle: 0deg;
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+}
+.glass-card::before,
+.glass-card::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  border-radius: inherit;
+}
+/* the glowing border line */
+.glass-card::before {
+  inset: -1px;
+  padding: 1.5px;
+  background: conic-gradient(from calc(var(--cursor-angle) - 38deg) at 50% 50%,
+    transparent 0deg,
+    rgb(var(--rgb-secondary) / 0.55) 22deg,
+    rgb(var(--rgb-secondary)) 38deg,
+    rgb(var(--rgb-secondary) / 0.55) 54deg,
+    transparent 76deg,
+    transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: calc((var(--edge-proximity) - 35) / 65);
+  transition: opacity 0.15s ease;
+}
+/* a soft pool of light under the cursor near the edge */
+.glass-card::after {
+  inset: 0;
+  background: radial-gradient(180px circle at var(--mx) var(--my), rgb(var(--rgb-secondary) / 0.12), transparent 70%);
+  opacity: calc((var(--edge-proximity) - 20) / 80);
+  transition: opacity 0.15s ease;
+}
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .glass-card::before, .glass-card::after { display: none; }
 }

@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="css/style.css?v=ui-shell-3"/>
     <link rel="stylesheet" href="css/extracted.css?v=ui-shell-3"/>
     <script src="js/theme.js?v=ui-shell-3"></script>
+    <script src="js/fx.js?v=fx-1" defer></script>
     <link rel="stylesheet" href="css/ui.css?v=ui-shell-3"/>
 </head>
 <body data-page="parts" data-protected="true" class="text-on-surface antialiased relative min-h-screen">
@@ -69,7 +70,7 @@
                 <article class="glass-card flex items-center justify-between gap-space-sm">
                     <div class="flex flex-col gap-space-xs">
                         <span class="type-caption uppercase tracking-wider text-on-surface-variant">Total SKU Catalog</span>
-                        <span id="statTotalCatalog" class="type-headline-md text-on-surface">0</span>
+                        <span id="statTotalCatalog" data-countup class="type-headline-md text-on-surface">0</span>
                         <span class="type-caption text-tertiary font-medium">Active SKUs</span>
                     </div>
                     <div class="w-11 h-11 rounded-md bg-secondary-container flex items-center justify-center text-on-secondary-container shrink-0">
@@ -80,7 +81,7 @@
                 <article class="glass-card flex items-center justify-between gap-space-sm">
                     <div class="flex flex-col gap-space-xs">
                         <span class="type-caption uppercase tracking-wider text-on-surface-variant">Stocked &amp; Optimal</span>
-                        <span id="statStockedCount" class="type-headline-md text-tertiary">0</span>
+                        <span id="statStockedCount" data-countup class="type-headline-md text-tertiary">0</span>
                         <span class="type-caption text-on-surface-variant">High fill reliability</span>
                     </div>
                     <div class="w-11 h-11 rounded-md bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
@@ -91,7 +92,7 @@
                 <article class="glass-card flex items-center justify-between gap-space-sm">
                     <div class="flex flex-col gap-space-xs">
                         <span class="type-caption uppercase tracking-wider text-on-surface-variant">Low Stock Warnings</span>
-                        <span id="statLowStockCount" class="type-headline-md text-error">0</span>
+                        <span id="statLowStockCount" data-countup class="type-headline-md text-error">0</span>
                         <span class="type-caption text-error font-medium">Reorder needed</span>
                     </div>
                     <div class="w-11 h-11 rounded-md bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">

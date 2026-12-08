@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="css/style.css?v=ui-shell-3"/>
     <link rel="stylesheet" href="css/extracted.css?v=ui-shell-3"/>
     <script src="js/theme.js?v=ui-shell-3"></script>
+    <script src="js/fx.js?v=fx-1" defer></script>
     <link rel="stylesheet" href="css/ui.css?v=ui-shell-3"/>
 </head>
 <body data-page="index" data-protected="true" class="text-on-surface antialiased relative min-h-screen">
@@ -75,7 +76,7 @@
                         <span class="badge badge-completed">Live</span>
                     </div>
                     <div>
-                        <div id="statRevenue" class="type-headline-md text-on-surface">$0.00</div>
+                        <div id="statRevenue" data-countup class="type-headline-md text-on-surface">$0.00</div>
                         <p class="type-body-md text-on-surface-variant mt-1">Total Completed Revenue</p>
                     </div>
                     <div class="card-footer">
@@ -94,7 +95,7 @@
                     </div>
                     <div>
                         <div class="flex items-baseline gap-space-xs">
-                            <span id="statCustomers" class="type-headline-md text-on-surface">0</span>
+                            <span id="statCustomers" data-countup class="type-headline-md text-on-surface">0</span>
                             <span class="type-caption text-on-surface-variant">Clients</span>
                         </div>
                         <p class="type-body-md text-on-surface-variant mt-1">Registered Profiles</p>
@@ -115,7 +116,7 @@
                     </div>
                     <div>
                         <div class="flex items-baseline gap-space-xs">
-                            <span id="statVehicles" class="type-headline-md text-on-surface">0</span>
+                            <span id="statVehicles" data-countup class="type-headline-md text-on-surface">0</span>
                             <span class="type-caption text-on-surface-variant">Vehicles</span>
                         </div>
                         <p class="type-body-md text-on-surface-variant mt-1">Registered Fleet Units</p>
@@ -136,7 +137,7 @@
                     </div>
                     <div>
                         <div class="flex items-baseline gap-space-xs">
-                            <span id="statActiveJobs" class="type-headline-md text-on-surface">0</span>
+                            <span id="statActiveJobs" data-countup class="type-headline-md text-on-surface">0</span>
                             <span class="type-caption text-on-surface-variant">Active Jobs</span>
                         </div>
                         <p class="type-body-md text-on-surface-variant mt-1">Pending &amp; In Progress</p>

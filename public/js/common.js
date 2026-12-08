@@ -75,3 +75,54 @@ window.listState = (id, state, message, action) => {
 
   cell.appendChild(wrap);
 };
+
+
+// Count-up animation: any element with data-countup animates from 0 to its value whenever
+// the page fills it in (e.g. "$2,449.48", "10"). Skipped for users who prefer reduced motion.
+(function () {
+  if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const parse = text => {
+    const match = /^([^0-9-]*)(-?[\d,]*\.?\d+)(.*)$/.exec(text.trim());
+    if (!match) return null;
+    const raw = match[2];
+    return { prefix: match[1], suffix: match[3], value: parseFloat(raw.replace(/,/g, '')),
+      decimals: (raw.split('.')[1] || '').length, grouped: raw.includes(',') };
+  };
+  const start = element => {
+    const parsed = parse(element.textContent || '');
+    if (!parsed || !isFinite(parsed.value) || parsed.value === 0) return;
+    const format = number => parsed.prefix + number.toLocaleString('en-US', {
+      minimumFractionDigits: parsed.decimals, maximumFractionDigits: parsed.decimals, useGrouping: parsed.grouped || parsed.value >= 10000
+    }) + parsed.suffix;
+    const final = element.textContent;
+    const began = performance.now();
+    const duration = 360;
+    element.dataset.counting = '1';
+    element.textContent = format(0);
+    const step = now => {
+      const progress = Math.min((now - began) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      if (progress < 1) {
+        element.textContent = format(parsed.value * eased);
+        requestAnimationFrame(step);
+      } else {
+        element.textContent = final;
+        delete element.dataset.counting;
+      }
+    };
+    requestAnimationFrame(step);
+  };
+  const watch = element => {
+    let last = element.textContent;
+    new MutationObserver(() => {
+      if (element.dataset.counting) return;
+      const now = element.textContent;
+      if (now === last) return;
+      last = now;
+      start(element);
+    }).observe(element, { childList: true, characterData: true, subtree: true });
+  };
+  const init = () => document.querySelectorAll('[data-countup]').forEach(watch);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
